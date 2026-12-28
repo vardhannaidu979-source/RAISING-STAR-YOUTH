@@ -1,0 +1,447 @@
+'use client'
+import {useEffect,useRef,useState} from 'react'
+import dynamic from 'next/dynamic'
+import {live,list} from '../lib/db'
+import {getGaneshFestival} from '../lib/festival'
+import {sample,demo,youtube} from '../lib/sample'
+
+const Poster=dynamic(()=>import('./Poster'))
+const Admin=dynamic(()=>import('./Admin'))
+const MemberCard=dynamic(()=>import('./MemberCard'))
+
+const pages={
+home:['Home','ముఖపుట'],
+event:['Events','కార్యక్రమాలు'],
+gallery:['Gallery','చిత్రాలు'],
+member:['Members','సభ్యులు'],
+donor:['Donors','దాతలు'],
+poster:['Poster Maker','పోస్టర్'],
+contact:['Contact','సంప్రదించండి'],
+admin:['Admin','నిర్వాహకులు'],
+}
+
+function initials(name=''){
+return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'R'
+}
+
+function sortMembers(rows){
+return [...rows].sort((a,b)=>(a.sort_order??999999)-(b.sort_order??999999)||String(a.title||'').localeCompare(String(b.title||'')))
+}
+
+function Countdown({t}){
+const [now,setNow]=useState(0)
+useEffect(()=>{setNow(Date.now());const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id)},[])
+if(!now)return null
+const fest=getGaneshFestival(now)
+if(fest.isLive){
+return <div className="heroStatusPill">🪔 {t('Celebrations are live!','ఉత్సవాలు జరుగుతున్నాయి!')}</div>
+}
+const secs=Math.max(0,Math.floor((fest.startMs-now)/1000))
+const labels=t(['Days','Hours','Mins','Secs'],['రోజులు','గంటలు','నిమి','సెక'])
+const vals=[Math.floor(secs/86400),Math.floor(secs/3600)%24,Math.floor(secs/60)%60,secs%60]
+return <div className="clock">{vals.map((v,i)=><div className="clockBox" key={i}><b>{String(v).padStart(2,'0')}</b><span>{labels[i]}</span></div>)}</div>
+}
+
+export default function Home(){
+const [te,setTe]=useState(false)
+const [page,go]=useState('home')
+const [menu,toggle]=useState(false)
+const [search,setSearch]=useState('')
+const [memberSearch,setMemberSearch]=useState('')
+const [donorSort,setDonorSort]=useState('name')
+const [mediaType,setMediaType]=useState('all')
+const [mediaYear,setMediaYear]=useState('all')
+const [lightbox,setLightbox]=useState(null)
+const [selectedMember,setSelectedMember]=useState(null)
+const [err,setErr]=useState('')
+const [data,setData]=useState(live?null:[sample,demo,[{name:'Anil',amount:5100},{name:null,amount:1100},{name:'Lakshmi',amount:null}]])
+const heroRef=useRef(null)
+const parallaxRef=useRef({tx:0,ty:0,cx:0,cy:0,raf:0})
+
+function scheduleParallax(){
+const st=parallaxRef.current
+if(st.raf)return
+const step=()=>{
+st.cx+=(st.tx-st.cx)*.09
+st.cy+=(st.ty-st.cy)*.09
+const el=heroRef.current
+if(el){
+el.style.setProperty('--mx',st.cx.toFixed(4))
+el.style.setProperty('--my',st.cy.toFixed(4))
+}
+if(Math.abs(st.tx-st.cx)>.002||Math.abs(st.ty-st.cy)>.002){
+st.raf=requestAnimationFrame(step)
+}else{
+st.raf=0
+}
+}
+st.raf=requestAnimationFrame(step)
+}
+
+function onHeroMove(e){
+const el=heroRef.current
+if(!el)return
+const r=el.getBoundingClientRect()
+parallaxRef.current.tx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2))
+parallaxRef.current.ty=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2))
+scheduleParallax()
+}
+
+function onHeroLeave(){
+parallaxRef.current.tx=0
+parallaxRef.current.ty=0
+scheduleParallax()
+}
+
+useEffect(()=>()=>cancelAnimationFrame(parallaxRef.current.raf),[])
+
+async function refresh(){
+if(!live)return
+try{
+const [s,c,d]=await Promise.all(['settings','content','supporters'].map(x=>list(x)))
+setData([s[0]||sample,c,d]);setErr('')
+}catch(e){setErr(e.message)}
+}
+
+useEffect(()=>{
+try{setTe(localStorage.getItem('lang')==='te')}catch{}
+function route(){
+const hash=location.hash.slice(1)
+go(Object.hasOwn(pages,hash)?hash:'home')
+toggle(false);window.scrollTo(0,0)
+}
+route();refresh()
+window.addEventListener('hashchange',route)
+return()=>window.removeEventListener('hashchange',route)
+},[])
+
+useEffect(()=>{document.documentElement.lang=te?'te':'en'},[te])
+
+useEffect(()=>{
+if(!lightbox)return
+const onKey=e=>{if(e.key==='Escape')setLightbox(null)}
+window.addEventListener('keydown',onKey)
+return()=>window.removeEventListener('keydown',onKey)
+},[lightbox])
+
+const t=(a,b)=>te?b:a
+const tr=(a,k)=>(te&&a?.[k+'_te'])||a?.[k]||''
+const brand=t('Raising Star Youth','రైజింగ్ స్టార్ యూత్')
+
+if(!data)return <main className="emptyBox" style={{marginTop:40}}>{err||'Loading…'}{err&&<div style={{marginTop:12}}><button onClick={refresh}>Retry</button></div>}</main>
+
+const [s,items,donors]=data
+const fest=getGaneshFestival()
+const displayStart=fest.start
+const displayEnd=fest.end
+const all=k=>items.filter(x=>x.kind===k)
+const members=sortMembers(all('member'))
+const events=[...all('event')].sort((a,b)=>Date.parse(a.starts)-Date.parse(b.starts))
+const upcomingEvents=events.filter(e=>!e.starts||Date.parse(e.starts)>=Date.now()-86400000)
+const announcements=all('announcement')
+const gallery=items.filter(x=>['video','photo'].includes(x.kind))
+const years=[...new Set(gallery.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a)
+const filteredGallery=gallery.filter(a=>(mediaType==='all'||a.kind===mediaType)&&(mediaYear==='all'||String(a.year)===String(mediaYear)))
+
+const totalDonated=donors.reduce((sum,d)=>sum+(Number(d.amount)||0),0)
+const visibleMembers=members.filter(m=>{
+const q=memberSearch.trim().toLowerCase()
+if(!q)return true
+return (m.title||'').toLowerCase().includes(q)||(m.title_te||'').toLowerCase().includes(q)||(m.detail||'').toLowerCase().includes(q)
+})
+const foundDonors=donors
+.filter(a=>(a.name||t('Anonymous','అజ్ఞాత')).toLowerCase().includes(search.trim().toLowerCase()))
+.sort((a,b)=>donorSort==='amount'?(Number(b.amount)||0)-(Number(a.amount)||0):String(a.name||'zzz').localeCompare(String(b.name||'zzz')))
+
+const fmtDate=(v,time=false)=>v?new Date(v).toLocaleString(te?'te-IN':'en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',...(time?{hour:'numeric',minute:'2-digit'}:{})}):''
+const monthDay=v=>{
+if(!v)return {mon:'TBA',day:'--'}
+const d=new Date(v)
+return {
+mon:d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',month:'short'}),
+day:d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit'}),
+}
+}
+const mapUrl=a=>a?.url?.startsWith('https://')?a.url:'https://maps.google.com/?q='+encodeURIComponent(a?.detail||s.address||'Jaggayyapeta')
+const link=k=><a key={k} className={page===k?'active':''} href={'#'+k} onClick={()=>toggle(false)}>{t(...pages[k])}</a>
+const empty=<div className="emptyBox">{t('Updates coming soon.','వివరాలు త్వరలో.')}</div>
+
+function renderEventCard(a,i){
+const md=monthDay(a.starts)
+const past=a.starts&&Date.parse(a.starts)<Date.now()-3600000
+return <article className="eventCard" key={a.id||i}>
+<div className="dateBadge"><span className="mon">{md.mon}</span><span className="day">{md.day}</span></div>
+<div>
+<div className="eventMeta">
+<span className={'statusTag '+(past?'statusPast':'statusUpcoming')}>{past?t('Completed','పూర్తయింది'):t('Upcoming','రాబోయేది')}</span>
+{a.starts&&<span className="timeChip">🕒 {fmtDate(a.starts,true)} IST</span>}
+</div>
+<h3>{tr(a,'title')}</h3>
+{tr(a,'detail')&&<p>📍 {tr(a,'detail')}</p>}
+</div>
+<div className="eventAction">
+<a className="btn btnSoft btnSm" href={mapUrl(a)} target="_blank" rel="noreferrer">{t('Open Map','మ్యాప్')} ↗</a>
+</div>
+</article>
+}
+
+return <>
+<header>
+<div className="bar">
+<a className="brand" href="#home">
+<img src={s.logo||'/rsy-logo.jpg'} alt={brand}/>
+<span className="brandText">
+<span className="brandTitle">{brand}</span>
+<span className="brandSub">{tr(s,'address')||t('Jaggayyapeta','జగ్గయ్యపేట')}</span>
+</span>
+</a>
+<nav className={menu?'open':''}>{Object.keys(pages).slice(0,-1).map(link)}</nav>
+<div className="headerActions">
+<button type="button" className="language" onClick={()=>{const next=!te;setTe(next);try{localStorage.setItem('lang',next?'te':'en')}catch{}}}>{t('తెలుగు','English')}</button>
+<a className={'adminBtn'+(page==='admin'?' active':'')} href="#admin">{t('Admin','నిర్వాహకులు')}</a>
+<button type="button" aria-label="Menu" className="menu" onClick={()=>toggle(!menu)}>{menu?'×':'☰'}</button>
+</div>
+</div>
+</header>
+
+<main className={page==='home'?'homeMain':''}>
+{!live&&<div className="demoBanner">✦ {t('Preview mode — connect Firebase & Supabase in .env.local for live data','నమూనా మోడ్ — లైవ్ డేటా కోసం .env.local లో కనెక్ట్ చేయండి')}</div>}
+{err&&<div className="alert alertErr">{err}</div>}
+
+{page==='home'&&<>
+<section className="hero" ref={heroRef} onMouseMove={onHeroMove} onMouseLeave={onHeroLeave}>
+<img className="heroBg" src="/home-ganesh.jpg?v=2" alt={t('Lord Ganesh','గణేశుడు')}/>
+<div className="heroAura"/>
+<div className="heroScrim"/>
+<div className="heroCircles heroCirclesLeft">
+{[
+['/hero-circle-ganesh-left-1.jpg','2019'],
+['/hero-circle-ganesh-left-2.jpg?v=2','2021'],
+['/hero-circle-ganesh-left-3.jpg','2022'],
+].map(([src,yr])=><figure className="heroCircleItem" key={yr}>
+<div className="heroCircleWrap">
+<span className="heroCircleFrame"><img className="heroCircleImg heroCircleFace" src={src} alt={t('Lord Ganesh ','గణేశుడు ')+yr}/></span>
+</div>
+<figcaption className="heroYear">{yr}</figcaption>
+</figure>)}
+</div>
+<div className="heroCircles">
+{[
+['/hero-circle-ganesh-3.jpg','2023'],
+['/hero-circle-ganesh-2-face.jpg','2024'],
+['/hero-circle-ganesh-face.jpg','2025'],
+].map(([src,yr])=><figure className="heroCircleItem" key={yr}>
+<div className="heroCircleWrap">
+<span className="heroCircleFrame"><img className="heroCircleImg heroCircleFace" src={src} alt={t('Lord Ganesh ','గణేశుడు ')+yr}/></span>
+</div>
+<figcaption className="heroYear">{yr}</figcaption>
+</figure>)}
+</div>
+<div className="heroInner">
+<div className="heroCopy">
+<h1>{t('Ganesh','వినాయక')}<br/><em>{t('Chaturthi','చవితి')}</em></h1>
+<div className="eyebrow">✦ {tr(s,'address')||t('Jaggayyapeta','జగ్గయ్యపేట')} ✦</div>
+<div className="heroActions">
+<a className="btn btnGold" href="#poster">✧ {t('Create Poster','పోస్టర్ తయారు చేయండి')}</a>
+<a className="btn btnGhost" href="#event">{t('View Schedule','కార్యక్రమాలు')} →</a>
+</div>
+</div>
+<div className="heroRight">
+<p className="heroDates">🪔 {fmtDate(displayStart)} – {fmtDate(displayEnd)}</p>
+<div className="heroCountLabel">✦ {t('Countdown to Ganesh Chaturthi','వినాయక చవితికి ఇంకా')}</div>
+<Countdown t={t}/>
+</div>
+</div>
+</section>
+
+<div className="statsStrip">
+<a className="statCard" href="#event">
+<span className="statLabel">{t('Events','కార్యక్రమాలు')}</span>
+<span className="statValue">{events.length}</span>
+<span className="statHint">{upcomingEvents[0]?fmtDate(upcomingEvents[0].starts):t('View schedule','వివరాలు చూడండి')} →</span>
+</a>
+<a className="statCard" href="#member">
+<span className="statLabel">{t('Youth Members','సభ్యులు')}</span>
+<span className="statValue">{members.length}</span>
+<span className="statHint">{t('Committee team','కమిటీ సభ్యులు')} →</span>
+</a>
+<a className="statCard" href="#gallery">
+<span className="statLabel">{t('Gallery','చిత్రాలు')}</span>
+<span className="statValue">{gallery.length}</span>
+<span className="statHint">{t('Photos & videos','ఫోటోలు & వీడియోలు')} →</span>
+</a>
+<a className="statCard" href="#donor">
+<span className="statLabel">{t('Public Donations','దాతల సహకారం')}</span>
+<span className="statValue">{totalDonated>0?'₹'+totalDonated.toLocaleString('en-IN'):donors.length}</span>
+<span className="statHint">{donors.length} {t('supporters','దాతలు')} →</span>
+</a>
+</div>
+
+<div className="sectionHead">
+<div>
+<h2 className="ornament">{t('Announcements','ప్రకటనలు')}</h2>
+<p className="sectionSub">{t('Latest festival updates from the committee','కమిటీ నుండి తాజా ప్రకటనలు')}</p>
+</div>
+</div>
+{!announcements.length?empty:<div className="announceGrid">
+{announcements.map((a,i)=><article className="announceCard" key={a.id||i}>
+<span className="announceIcon">✿</span>
+<div><h3>{tr(a,'title')}</h3><p>{tr(a,'detail')}</p></div>
+</article>)}
+</div>}
+
+{events.length>0&&<>
+<div className="sectionHead">
+<div>
+<h2 className="ornament">{t('Schedule Highlights','ముఖ్య కార్యక్రమాలు')}</h2>
+<p className="sectionSub">{t('Upcoming pujas and celebrations','రాబోయే పూజలు మరియు ఉత్సవాలు')}</p>
+</div>
+<a className="btn btnSoft btnSm" href="#event">{t('All events','అన్ని కార్యక్రమాలు')} →</a>
+</div>
+<div className="eventList">{(upcomingEvents.length?upcomingEvents:events).slice(0,3).map(renderEventCard)}</div>
+</>}
+
+<section className="posterBanner">
+<div>
+<h3>{t('Make your Ganesh Chaturthi poster','మీ వినాయక చవితి పోస్టర్ తయారు చేయండి')}</h3>
+<p>{t('Add your name and optional photo — download or share straight to WhatsApp status.','మీ పేరు మరియు ఫోటోతో WhatsApp స్టేటస్ కోసం డౌన్‌లోడ్ లేదా షేర్ చేయండి.')}</p>
+</div>
+<a className="btn" href="#poster">✧ {t('Open Poster Maker','పోస్టర్ తయారీ')}</a>
+</section>
+</>}
+
+{page==='event'&&<>
+<div className="sectionHead pageHead">
+<div><h2 className="ornament">{t(...pages.event)}</h2><p className="sectionSub">{t('Festival timings in India Standard Time (IST)','భారత ప్రామాణిక సమయం (IST) లో')}</p></div>
+<span className="countBadge">{events.length} {t('events','కార్యక్రమాలు')}</span>
+</div>
+{!events.length?empty:<div className="eventList">{events.map(renderEventCard)}</div>}
+</>}
+
+{page==='gallery'&&<>
+<div className="sectionHead pageHead">
+<div><h2 className="ornament">{t(...pages.gallery)}</h2><p className="sectionSub">{t('Tap any photo to view full screen','పెద్దగా చూడటానికి ఫోటోపై క్లిక్ చేయండి')}</p></div>
+<span className="countBadge">{filteredGallery.length}</span>
+</div>
+<div className="toolbar">
+<div className="pillRow">
+{[['all','All','అన్నీ'],['photo','Photos','ఫోటోలు'],['video','Videos','వీడియోలు']].map(([k,en,tl])=><button key={k} type="button" className={'pill '+(mediaType===k?'active':'')} onClick={()=>setMediaType(k)}>{t(en,tl)}</button>)}
+</div>
+{years.length>0&&<div className="pillRow">
+<button type="button" className={'pill '+(mediaYear==='all'?'active':'')} onClick={()=>setMediaYear('all')}>{t('All years','అన్నీ')}</button>
+{years.map(y=><button key={y} type="button" className={'pill '+(String(mediaYear)===String(y)?'active':'')} onClick={()=>setMediaYear(y)}>{y}</button>)}
+</div>}
+</div>
+{!filteredGallery.length?empty:<div className="galleryGrid">
+{filteredGallery.map((a,i)=><article className="mediaCard" key={a.id||i}>
+<div className="mediaThumb" onClick={()=>a.kind==='photo'&&a.image&&setLightbox({src:a.image,title:tr(a,'title'),year:a.year})}>
+{a.kind==='video'?<iframe loading="lazy" title={a.title} src={'https://www.youtube-nocookie.com/embed/'+youtube(a.url)} allowFullScreen/>:<img loading="lazy" src={a.image} alt={tr(a,'title')}/>}
+</div>
+<div className="mediaCaption"><p>{tr(a,'title')}</p>{a.year&&<span className="yearTag">{a.year}</span>}</div>
+</article>)}
+</div>}
+</>}
+
+{page==='member'&&<>
+<div className="sectionHead pageHead">
+<div><h2 className="ornament">{t(...pages.member)}</h2><p className="sectionSub">{t('Raising Star Youth organizing committee','రైజింగ్ స్టార్ యూత్ కమిటీ సభ్యులు')}</p></div>
+<span className="countBadge">{visibleMembers.length} {t('members','సభ్యులు')}</span>
+</div>
+{members.length>4&&<div className="toolbar">
+<input className="searchInput" type="search" placeholder={t('Search member name or role…','పేరు లేదా పదవితో వెతకండి…')} value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/>
+</div>}
+{!visibleMembers.length?empty:<div className="memberGrid">
+{visibleMembers.map((m,i)=><article className="memberCard" key={m.id||i}>
+<div className="memberAvatar">
+{m.image?<img src={m.image} alt={tr(m,'title')} loading="lazy"/>:<span className="memberInitial">{initials(tr(m,'title'))}</span>}
+</div>
+<h3 className="memberName" title={tr(m,'title')}>{tr(m,'title')}</h3>
+{tr(m,'detail')&&<span className="memberRole" title={tr(m,'detail')}>{tr(m,'detail')}</span>}
+<button type="button" className="memberIdBtn" onClick={()=>setSelectedMember({member:m,order:members.indexOf(m)+1})}>🪪 {t('ID Card','ID కార్డ్')}</button>
+</article>)}
+</div>}
+</>}
+
+{page==='donor'&&<>
+<div className="sectionHead pageHead">
+<div><h2 className="ornament">{t(...pages.donor)}</h2><p className="sectionSub">{t('Shown only with donor permission','దాతల అనుమతితో మాత్రమే చూపబడుతున్నాయి')}</p></div>
+</div>
+<div className="donorSummary">
+<div className="statCard"><span className="statLabel">{t('Public Total','మొత్తం విరాళాలు')}</span><span className="statValue">₹{totalDonated.toLocaleString('en-IN')}</span></div>
+<div className="statCard"><span className="statLabel">{t('Public Supporters','దాతల సంఖ్య')}</span><span className="statValue">{donors.length}</span></div>
+</div>
+<section className="card">
+<div className="toolbar">
+<input className="searchInput" type="search" placeholder={t('Search by public name…','పేరుతో వెతకండి…')} value={search} onChange={e=>setSearch(e.target.value)}/>
+<div className="pillRow">
+<button type="button" className={'pill '+(donorSort==='name'?'active':'')} onClick={()=>setDonorSort('name')}>{t('Name A–Z','పేరు')}</button>
+<button type="button" className={'pill '+(donorSort==='amount'?'active':'')} onClick={()=>setDonorSort('amount')}>{t('Highest Amount','మొత్తం')}</button>
+</div>
+</div>
+{!foundDonors.length?<div className="emptyBox">{t('No matching donors','దాతలు కనబడలేదు')}</div>:<div className="donorList">
+{foundDonors.map((a,i)=>{
+const label=a.name||t('Anonymous','అజ్ఞాత')
+return <div key={i} className="donorRow">
+<div className="donorPerson"><span className="donorMonogram">{initials(label)}</span><span className="donorName">{label}</span></div>
+<span className="donorAmt">{a.amount!=null?'₹'+Number(a.amount).toLocaleString('en-IN'):''}</span>
+</div>
+})}
+</div>}
+</section>
+</>}
+
+{page==='contact'&&<>
+<div className="sectionHead pageHead">
+<div><h2 className="ornament">{t(...pages.contact)}</h2><p className="sectionSub">{brand}</p></div>
+</div>
+<div className="contactGrid">
+<section className="card contactItem">
+<span className="contactLabel">📍 {t('Festival Venue','వేదిక')}</span>
+<span className="contactValue">{tr(s,'address')||t('Venue coming soon','వివరాలు త్వరలో')}</span>
+{s.address&&<div><a className="btn btnSoft btnSm" href={mapUrl()} target="_blank" rel="noreferrer">{t('Open Google Maps','మ్యాప్ తెరవండి')} ↗</a></div>}
+</section>
+<section className="card contactItem">
+<span className="contactLabel">📅 {t('Festival Dates','ఉత్సవ తేదీలు')}</span>
+<span className="contactValue">{fmtDate(displayStart)} – {fmtDate(displayEnd)}</span>
+</section>
+<section className="card contactItem">
+<span className="contactLabel">📞 {t('Phone','ఫోన్')}</span>
+{s.phone?<a className="contactValue" href={'tel:'+s.phone}>{s.phone}</a>:<span>{t('Coming soon','త్వరలో')}</span>}
+</section>
+<section className="card contactItem">
+<span className="contactLabel">✉️ {t('Email','ఇమెయిల్')}</span>
+{s.email?<a className="contactValue" href={'mailto:'+s.email}>{s.email}</a>:<span>{t('Coming soon','త్వరలో')}</span>}
+</section>
+</div>
+</>}
+
+{page==='poster'&&<>
+<div className="sectionHead pageHead">
+<div><h2 className="ornament">{t('Poster Maker','పోస్టర్ తయారీ')}</h2><p className="sectionSub">{t('Create a custom festival greeting for WhatsApp or Instagram','WhatsApp మరియు Instagram కోసం మీ స్వంత పోస్టర్')}</p></div>
+</div>
+<Poster {...{s,t,tr,items}}/>
+</>}
+
+{page==='admin'&&<Admin refresh={refresh}/>}
+</main>
+
+<footer>
+<span className="footerBrand"><img src={s.logo||'/rsy-logo.jpg'} alt={brand}/><span>{brand} • {tr(s,'address')||t('Jaggayyapeta','జగ్గయ్యపేట')}</span></span>
+</footer>
+
+{selectedMember&&<MemberCard member={selectedMember.member} order={selectedMember.order} s={s} te={te} onClose={()=>setSelectedMember(null)}/>}
+
+{lightbox&&<div className="lightbox" onClick={()=>setLightbox(null)}>
+<div className="lightboxInner" onClick={e=>e.stopPropagation()}>
+<img src={lightbox.src} alt={lightbox.title}/>
+<div className="lightboxBar">
+<span><b>{lightbox.title}</b>{lightbox.year?' • '+lightbox.year:''}</span>
+<div className="pillRow">
+<a className="btn btnSoft btnSm" href={lightbox.src} target="_blank" rel="noreferrer">{t('Open original','అసలు చిత్రం')} ↗</a>
+<button type="button" className="btn btnSm" onClick={()=>setLightbox(null)}>{t('Close','మూసివేయి')} ×</button>
+</div>
+</div>
+</div>
+</div>}
+</>
+}

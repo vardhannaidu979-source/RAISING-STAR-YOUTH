@@ -1,0 +1,25 @@
+{
+  "name": "raising-star-youth",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "test": "node tests/server.mjs"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "^6.0.0",
+    "@fontsource/metal-mania": "^6.0.0",
+    "@fontsource/noto-sans-telugu": "^5.2.0",
+    "@tailwindcss/postcss": "^4.3.3",
+    "firebase": "^13.5.1",
+    "next": "^16.2.12",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "tailwindcss": "^4.3.3"
+  },
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  }
+}

@@ -1,0 +1,9 @@
+.env
+.env.*
+.vercel
+.next
+node_modules
+work
+outputs
+*.zip
+*.log
