@@ -1,3 +1,4 @@
+import '@fontsource/noto-sans-telugu/telugu-400.css'
 import '@fontsource/noto-sans-telugu/telugu-700.css'
 import '@fontsource/metal-mania/400.css'
 import '@fontsource/cinzel/700.css'

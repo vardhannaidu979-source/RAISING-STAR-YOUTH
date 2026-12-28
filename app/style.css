@@ -52,15 +52,19 @@ min-height:70px;
 display:flex;align-items:center;justify-content:space-between;gap:14px;
 }
 .brand{
-display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 10px;
+--logo-size:44px;
+display:flex;align-items:center;column-gap:10px;
 padding-block:4px;line-height:1.2;
 text-decoration:none;min-width:0;
 }
 .brand img{
-grid-row:1/3;
-width:44px;height:44px;object-fit:cover;border-radius:11px;
+width:var(--logo-size);height:var(--logo-size);object-fit:cover;border-radius:11px;
 background:#050403;padding:0;border:1.5px solid rgba(255,214,122,.78);flex-shrink:0;
 box-shadow:0 2px 10px rgba(0,0,0,.38);
+}
+.brandText{
+display:flex;flex-direction:column;justify-content:space-between;
+min-width:0;min-height:var(--logo-size);
 }
 .brandTitle{
 font-family:"Cinzel","Noto Sans Telugu",Georgia,serif;
@@ -70,7 +74,7 @@ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 :lang(te) .brandTitle{letter-spacing:0}
 .brandSub{
-grid-column:2;text-align:center;line-height:1.4;
+text-align:center;line-height:1.4;
 font-size:11px;font-weight:600;color:rgba(255,233,184,.82);letter-spacing:.08em;text-transform:uppercase;
 white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
@@ -167,7 +171,7 @@ display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
 flex-wrap:wrap;margin:28px 0 14px;
 }
 .pageHead{margin:8px 0 18px}
-h1,h2,h3,h4,.heroQuote{
+h1,h2,h3,h4{
 font-family:"Palatino Linotype","Book Antiqua",Georgia,"Noto Sans Telugu",serif;
 color:var(--wine);font-weight:700;margin:0;
 }
@@ -336,7 +340,10 @@ font-size:clamp(40px,5.2vw,68px);line-height:1.02;color:#fff7e3;
 margin:0 0 12px;letter-spacing:-.02em;
 }
 .hero h1 em{color:#ffbe45;font-style:italic}
-.heroQuote{color:#fff7e3;font-size:clamp(18px,4.8vw,26px);line-height:1.5;margin:0 0 14px}
+.heroQuote{
+font:400 clamp(18px,4.8vw,26px)/1.5 "Noto Sans Telugu",system-ui,sans-serif;
+letter-spacing:normal;color:#fff7e3;margin:0 0 14px;
+}
 :lang(te) .hero h1{line-height:1.2;letter-spacing:0}
 :lang(te) .hero h1 em{font-style:normal}
 .heroDates{
@@ -798,8 +805,8 @@ input,select,textarea{font-size:16px}
 }
 @media(max-width:520px){
 .bar{min-height:60px;gap:6px;padding-inline:10px}
-.brand{column-gap:7px}
-.brand img{width:34px;height:34px;border-radius:9px}
+.brand{--logo-size:34px;column-gap:7px}
+.brand img{border-radius:9px}
 .brandTitle{font-size:clamp(11.5px,3.25vw,13.5px);letter-spacing:.02em}
 .brandSub{font-size:10px;letter-spacing:.04em}
 .headerActions{gap:4px}

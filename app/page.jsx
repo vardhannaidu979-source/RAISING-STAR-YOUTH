@@ -190,8 +190,10 @@ return <>
 <div className="bar">
 <a className="brand" href="#home">
 <img src={s.logo||'/rsy-logo.jpg'} alt=""/>
+<span className="brandText">
 <span className="brandTitle">{brand}</span>
 <span className="brandSub">✦ {tr(s,'address')||t('Jaggayyapeta','జగ్గయ్యపేట')} ✦</span>
+</span>
 </a>
 <nav className={menu?'open':''}>{Object.keys(pages).slice(0,-1).map(link)}</nav>
 <div className="headerActions">
