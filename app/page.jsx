@@ -189,11 +189,9 @@ return <>
 <header>
 <div className="bar">
 <a className="brand" href="#home">
-<img src={s.logo||'/rsy-logo.jpg'} alt={brand}/>
-<span className="brandText">
+<span className="brandSub">✦ {tr(s,'address')||t('Jaggayyapeta','జగ్గయ్యపేట')} ✦</span>
+<img src={s.logo||'/rsy-logo.jpg'} alt=""/>
 <span className="brandTitle">{brand}</span>
-<span className="brandSub">{tr(s,'address')||t('Jaggayyapeta','జగ్గయ్యపేట')}</span>
-</span>
 </a>
 <nav className={menu?'open':''}>{Object.keys(pages).slice(0,-1).map(link)}</nav>
 <div className="headerActions">
@@ -240,7 +238,6 @@ return <>
 <div className="heroInner">
 <div className="heroCopy">
 <h1>{t('Ganesh','వినాయక')}<br/><em>{t('Chaturthi','చవితి')}</em></h1>
-<div className="eyebrow">✦ {tr(s,'address')||t('Jaggayyapeta','జగ్గయ్యపేట')} ✦</div>
 <div className="heroActions">
 <a className="btn btnGold" href="#poster">✧ {t('Create Poster','పోస్టర్ తయారు చేయండి')}</a>
 <a className="btn btnGhost" href="#event">{t('View Schedule','కార్యక్రమాలు')} →</a>
