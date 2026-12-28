@@ -236,7 +236,7 @@ return <>
 </div>
 <div className="heroInner">
 <div className="heroCopy">
-<h1>{t('Ganesh','వినాయక')}<br/><em>{t('Chaturthi','చవితి')}</em></h1>
+<h1>{t('Ganesh','వినాయక')} <em>{t('Chaturthi','చవితి')}</em></h1>
 <p className="heroQuote" lang="te">మనల్ని ఎవడ్రా ఆపేది!</p>
 <div className="heroActions">
 <a className="btn btnGold" href="#poster">✧ {t('Create Poster','పోస్టర్ తయారు చేయండి')}</a>
