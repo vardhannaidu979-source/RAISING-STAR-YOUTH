@@ -237,7 +237,7 @@ return <>
 <div className="heroInner">
 <div className="heroCopy">
 <h1>{t('Ganesh','వినాయక')} <em>{t('Chaturthi','చవితి')}</em></h1>
-<p className="heroQuote" lang="te">మనల్ని ఎవడ్రా ఆపేది!</p>
+<p className="heroQuote" lang="te"><img src="/rsy-caption.png" width="810" height="270" alt="మనల్ని ఎవడ్రా ఆపేది!"/></p>
 <div className="heroActions">
 <a className="btn btnGold" href="#poster">✧ {t('Create Poster','పోస్టర్ తయారు చేయండి')}</a>
 <a className="btn btnGhost" href="#event">{t('View Schedule','కార్యక్రమాలు')} →</a>
