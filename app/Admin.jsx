@@ -85,6 +85,7 @@ const [counts,setCounts]=useState({})
 const [edit,setEdit]=useState(null)
 const [msg,setMsg]=useState(null)
 const [busy,setBusy]=useState(false)
+const [countdown,setDaily]=useState(null)
 const table=kind==='donor'?'donors':kind==='settings'?'settings':'content'
 
 function notice(text,tone='ok'){setMsg({text,tone})}
@@ -108,6 +109,9 @@ setCounts(next)
 
 async function reload(activeToken=token){
 if(kind==='messages'){
+setDaily(null)
+const settings=await api(activeToken,'getCountdown')
+setDaily(settings.enabled)
 const response=await fetch('/api/messages',{cache:'no-store'})
 if(!response.ok)throw Error('Unable to load the last message.')
 setEdit(await response.json()||{})
@@ -261,6 +265,21 @@ notice('Popup published. Phone notifications accepted: '+result.accepted+'. Fail
 })
 }}>
 <h3>App messages</h3>
+{countdown!==null&&<div className="alert alertInfo">
+<label style={{display:'flex',alignItems:'center',gap:10}}>
+<input type="checkbox" checked={countdown} onChange={e=>{
+const enabled=e.target.checked
+run(async()=>{
+const saved=await api(token,'setCountdown',null,null,{enabled})
+setDaily(saved.enabled)
+notice(enabled?'Daily countdown enabled.':'Daily countdown paused.')
+})
+}}/>
+Daily Vinayaka Chavithi countdown
+</label>
+<small>Scheduled for 9:30 AM IST. Phone notifications only, with no opening popup.</small>
+</div>}
+<h3>Manual message</h3>
 <p>Edit the latest message or write a new one. Sending replaces the current popup and alerts phones with notifications enabled.</p>
 {edit&&<>
 <label>Title<input name="title" required maxLength={80} defaultValue={edit.title||''}/></label>

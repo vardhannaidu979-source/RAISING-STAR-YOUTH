@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {POST} from '../app/api/route.js'
 import {GET as messages,POST as subscribe} from '../app/api/messages/route.js'
+import {countdownMessage,runCountdown} from '../lib/messages.js'
 
 const projectId='raising-star-youth'
 const makeJwt=payload=>'e30.'+Buffer.from(JSON.stringify(payload)).toString('base64url')+'.sig'
@@ -14,7 +15,7 @@ delete process.env.SUPABASE_SERVICE_ROLE_KEY
 
 let lookupUser={email:'admin@example.com',disabled:false}
 let lookupOk=true
-let stored
+let stored,setting,claimed
 global.fetch=async (url,options)=>{
 if(url.includes('identitytoolkit.googleapis.com')){
 return Response.json(lookupOk?{users:[lookupUser]}:{error:{message:'INVALID_ID_TOKEN'}},{status:lookupOk?200:400})
@@ -24,6 +25,16 @@ if(url.endsWith('/latest.json')){
   return Response.json(stored||null)
 }
 if(url.endsWith('/config/vapid.json'))return Response.json({publicKey:'public',privateKey:'private'})
+if(url.endsWith('/config/countdown.json')){
+  if(options.method==='POST')setting=JSON.parse(options.body)
+  return Response.json(setting||null)
+}
+if(url.includes('/days/countdown-')){
+  assert.equal(options.headers['x-upsert'],'false')
+  if(claimed===url)return Response.json({code:'Duplicate'},{status:409})
+  claimed=url
+  return Response.json({ok:true})
+}
 return Response.json([])
 }
 
@@ -74,4 +85,17 @@ const url='https://mock.invalid/api/messages'
 assert.equal((await (await messages(new Request(url))).json()).body,'Edited message')
 assert.deepEqual(await (await messages(new Request(url+'?key'))).json(),{key:'public'})
 assert.equal((await subscribe(new Request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(send)}))).status,400)
+const morning=Date.parse('2027-09-03T04:00:00Z')
+assert.equal(countdownMessage(morning).body,'1 day to Vinayaka Chavithi!')
+assert.equal(countdownMessage(Date.parse('2027-09-03T18:30:00Z')).body,'Happy Vinayaka Chavithi!')
+const toggle={action:'setCountdown',row:{enabled:false}}
+assert.equal(await callApi(false,toggle),401)
+assert.equal(await callApi(validToken,toggle),200)
+assert.equal((await runCountdown(morning)).skipped,true)
+toggle.row.enabled=true
+assert.equal(await callApi(validToken,toggle),200)
+assert.equal((await runCountdown(morning-1)).skipped,true)
+assert.equal((await runCountdown(morning)).accepted,0)
+assert.equal((await runCountdown(morning)).skipped,true)
+assert.equal(stored.body,'Edited message')
 console.log('Server checks passed')

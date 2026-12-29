@@ -2,9 +2,9 @@ self.addEventListener('push',event=>{
   const message=event.data.json()
   event.waitUntil(Promise.all([
     self.registration.showNotification(message.title,{
-      body:message.body,icon:'/rsy-round-192.png',tag:message.id
+      body:message.body,icon:'/rsy-round-192.png',tag:message.countdown?'daily-countdown':message.id
     }),
-    self.clients.matchAll({type:'window',includeUncontrolled:true})
+    message.countdown?null:self.clients.matchAll({type:'window',includeUncontrolled:true})
       .then(windows=>windows.forEach(client=>client.postMessage('refresh-message')))
   ]))
 })
