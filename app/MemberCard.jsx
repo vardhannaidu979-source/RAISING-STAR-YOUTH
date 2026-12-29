@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {getGaneshFestival} from '../lib/festival'
+import handwriting from '../public/rsy-caption.png'
 
 const cache=new Map()
 function loadImg(src){
@@ -140,12 +141,12 @@ function drawMemberCard(canvas,{logo,photo,caption,name,role,code,year}){
     ctx.globalCompositeOperation='source-in'
     ctx.fillStyle='#fff'
     ctx.fillRect(0,0,stamp.width,stamp.height)
-    g.drawImage(stamp,94,588,192,64)
+    g.drawImage(stamp,61,585,258,86)
   }else{
-    label('మనల్ని ఎవడ్రా ఆపేది!',620,'bold 18px '+telugu,'#fff')
+    label('మనల్ని ఎవడ్రా ఆపేది!',628,'bold 24px '+telugu,'#fff')
   }
   g.letterSpacing='2px'
-  label('ID  /  '+code,680,'bold 16px monospace','#ffe096')
+  label('ID  /  '+code,697,'bold 16px monospace','#ffe096')
   label('✦  GANESH CHATURTHI '+year+'  ✦',738,'bold 10px Arial','#ffe096')
 }
 
@@ -175,7 +176,7 @@ const photoSrc=member.image||null
 Promise.all([
 loadImg(logoSrc).catch(()=>loadImg('/rsy-logo.jpg')),
 photoSrc?loadImg(photoSrc).catch(()=>null):Promise.resolve(null),
-loadImg('/rsy-caption.png').catch(()=>null),
+loadImg(handwriting.src).catch(()=>null),
 document.fonts.load('700 32px "Cinzel"','RAISING STAR YOUTH').catch(()=>null),
 document.fonts.load('700 30px "Noto Sans Telugu"',rawName+rawRole).catch(()=>null),
 ]).then(([logo,photo,caption])=>{

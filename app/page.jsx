@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react'
 import dynamic from 'next/dynamic'
 import {live,list} from '../lib/db'
+import handwriting from '../public/rsy-caption.png'
 import {getGaneshFestival} from '../lib/festival'
 import {sample,demo,youtube} from '../lib/sample'
 
@@ -237,7 +238,7 @@ return <>
 <div className="heroInner">
 <div className="heroCopy">
 <h1>{t('Ganesh','వినాయక')} <em>{t('Chaturthi','చవితి')}</em></h1>
-<p className="heroQuote" lang="te"><img src="/rsy-caption.png" width="810" height="270" alt="మనల్ని ఎవడ్రా ఆపేది!"/></p>
+<p className="heroQuote" lang="te"><img src={handwriting.src} width={handwriting.width} height={handwriting.height} alt="మనల్ని ఎవడ్రా ఆపేది!"/></p>
 <div className="heroActions">
 <a className="btn btnGold" href="#poster">✧ {t('Create Poster','పోస్టర్ తయారు చేయండి')}</a>
 <a className="btn btnGhost" href="#event">{t('View Schedule','కార్యక్రమాలు')} →</a>
@@ -425,7 +426,7 @@ return <div key={i} className="donorRow">
 <footer>
 <div className="footerBrand" lang="en">
 <img src="/vvv.webp" alt="" width="76" height="76" loading="lazy"/>
-<span>Website designed and developed by <strong>VVV</strong></span>
+<span><strong>VVV</strong>Web Makers &amp; Providers</span>
 </div>
 </footer>
 
