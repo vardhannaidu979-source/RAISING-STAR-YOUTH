@@ -45,6 +45,31 @@ async function recordUsage(){
   }catch{/* Storage may be disabled. */}
 }
 
+function UserTotal({label,total}){
+  const [value,setValue]=useState(0)
+  useEffect(()=>{
+    if(total==null)return
+    if(!total||matchMedia('(prefers-reduced-motion: reduce)').matches){
+      setValue(total)
+      return
+    }
+    const start=performance.now()
+    let frame
+    function tick(now){
+      const progress=Math.max(0,Math.min(1,(now-start)/950))
+      setValue(Math.round(total*(1-(1-progress)**3)))
+      if(progress<1)frame=requestAnimationFrame(tick)
+    }
+    frame=requestAnimationFrame(tick)
+    return ()=>cancelAnimationFrame(frame)
+  },[total])
+  return <div className="userTotal">
+    <span>{label}</span>
+    <strong aria-hidden="true" key={total??'loading'}>{total==null?'…':value.toLocaleString('en-IN')}</strong>
+    <span className="sr-only">{total}</span>
+  </div>
+}
+
 function initials(name=''){
 return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'R'
 }
@@ -72,15 +97,10 @@ const [te,setTe]=useState(false)
 const [page,go]=useState('home')
 const [menu,toggle]=useState(false)
 const [usage,setUsage]=useState(null)
-const [launch,setLaunch]=useState(true)
-useEffect(()=>{
-  const timer=setTimeout(()=>setLaunch(false),1100)
-  return ()=>clearTimeout(timer)
-},[])
 const registration=useRef(null)
 useEffect(()=>{
   registration.current??=recordUsage()
-  if(page!=='usage')return
+  if(page!=='usage'){setUsage(null);return}
   let active=true
   setUsage(null)
   registration.current.then(()=>fetch('/api/usage',{cache:'no-store'}))
@@ -173,9 +193,8 @@ return()=>window.removeEventListener('keydown',onKey)
 const t=(a,b)=>te?b:a
 const tr=(a,k)=>(te&&a?.[k+'_te'])||a?.[k]||''
 const brand=t('Raising Star Youth','రైజింగ్ స్టార్ యూత్')
-const splash=(launch||(!data&&!err))&&<div className="appLaunch"><img src="/rsy-round-512.png" alt="Raising Star Youth" fetchPriority="high"/></div>
 
-if(!data)return <>{splash}<main className="emptyBox" style={{marginTop:40}}>{err||'Loading…'}{err&&<div style={{marginTop:12}}><button onClick={refresh}>Retry</button></div>}</main></>
+if(!data)return <main className={err?'emptyBox':'initialLoad'} style={{marginTop:40}}>{err||'Loading…'}{err&&<div style={{marginTop:12}}><button onClick={refresh}>Retry</button></div>}</main>
 
 const [s,items,donors]=data
 const fest=getGaneshFestival()
@@ -233,7 +252,6 @@ return <article className="eventCard" key={a.id||i}>
 }
 
 return <>
-{splash}
 <header>
 <div className="bar">
 <a className="brand" href="#home">
@@ -473,10 +491,10 @@ return <div key={i} className="donorRow">
 <Poster {...{s,t,tr,items}}/>
 </>}
 
-{page==='usage'&&<section className="emptyBox" aria-live="polite">
+{page==='usage'&&<section className="userTotals" aria-live="polite">
 {usage?.error?t('Counts unavailable','గణాంకాలు అందుబాటులో లేవు'):<>
-<p>{t('Web users','వెబ్ వినియోగదారులు')} <strong>{usage?.web??'…'}</strong></p>
-<p>{t('App users','యాప్ వినియోగదారులు')} <strong>{usage?.app??'…'}</strong></p>
+<UserTotal label={t('Web users','వెబ్ వినియోగదారులు')} total={usage?.web}/>
+<UserTotal label={t('App users','యాప్ వినియోగదారులు')} total={usage?.app}/>
 </>}
 </section>}
 {page==='admin'&&<Admin refresh={refresh}/>}

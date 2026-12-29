@@ -1,8 +1,19 @@
 @import "tailwindcss";
-.appLaunch{display:none}
+.initialLoad{text-align:center}
 @media (display-mode:standalone),(display-mode:minimal-ui){
-  .appLaunch{position:fixed;inset:0;z-index:2147483647;background:#000;display:grid;place-items:center}
-  .appLaunch img{width:min(78vw,62dvh,440px);height:auto;border-radius:50%}
+  .initialLoad{position:fixed;inset:0;margin:0!important;background:#000;color:#e8c987;display:grid;place-items:center}
+}
+.userTotals{display:flex;flex-wrap:wrap;gap:16px;max-width:740px;margin:clamp(32px,9vh,100px) auto;text-align:center;justify-content:center}
+.userTotal{flex:1 1 230px;border-radius:22px;border:1px solid #d5a559;background:linear-gradient(145deg,#63182a,#260812);color:#fff1d6;padding:32px 12px;font-weight:600;box-shadow:0 12px 28px #40071620}
+.userTotal strong{display:block;margin-top:10px;font:700 clamp(2rem,7vw,4rem)/1.2 system-ui;font-variant-numeric:tabular-nums;color:#ffda85;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){
+  .userTotal strong{animation:countRise .65s ease-out both}
+  .userTotal:last-child strong{animation-delay:90ms}
+}
+@keyframes countRise{
+  from{opacity:0;transform:translateY(12px) scale(.93)}
+  65%{opacity:1;transform:scale(1.04);text-shadow:0 0 18px #ffb64188}
+  to{opacity:1;transform:none}
 }
 
 :root{
