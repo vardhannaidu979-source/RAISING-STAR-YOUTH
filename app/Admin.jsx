@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 import {upload} from '../lib/db'
+import MemberCrop from './MemberCrop'
 import {authErrorMessage,firebaseReady,getAdminToken,sendAdminPasswordReset,signInAdmin,signOutAdmin} from '../lib/firebase'
 import {youtube} from '../lib/sample'
 
@@ -137,7 +138,14 @@ await signOutAdmin()
 setToken('');setAdminEmail('');setDbLive(false);setRows([]);setEdit(null);setMsg(null);setCounts({})
 }
 
-async function save(f){
+async function save(form){
+const f=new FormData(form)
+const crop=form.querySelector('[data-member-crop]')
+if(crop){
+const blob=await new Promise(resolve=>crop.toBlob(resolve,'image/png'))
+if(!blob)throw Error('Unable to crop this picture. Please choose another.')
+f.set('image',blob,'portrait.png')
+}
 const activeToken=await getAdminToken(token)
 const row=table==='content'?{kind}:{}
 if(kind==='video'&&!youtube(f.get('url')))throw Error('Enter a valid YouTube link.')
@@ -232,7 +240,7 @@ Firebase admin login is active. Add <code>SUPABASE_SERVICE_ROLE_KEY</code> to <c
 </button>)}
 </div>
 
-{edit?<form key={kind+(edit.id||'new')+(edit.sort_order??'')} style={{display:'grid',gap:14}} onSubmit={e=>{e.preventDefault();run(()=>save(new FormData(e.target)))}}>
+{edit?<form key={kind+(edit.id||'new')+(edit.sort_order??'')} style={{display:'grid',gap:14}} onSubmit={e=>{e.preventDefault();run(()=>save(e.target))}}>
 <div className="toolbar" style={{marginBottom:0}}>
 <h3>{edit.id?'Edit ':'Add '}{currentSec.label}</h3>
 {kind!=='settings'&&<button type="button" className="btnSoft btnSm" onClick={()=>setEdit(null)}>← Back to list</button>}
@@ -251,6 +259,7 @@ const required=['title','year','starts','name','amount','start_date','end_date']
 const full=type==='file'||type==='checkbox'||k==='url'||k==='address'||k==='address_te'||k==='starts'
 const labelText=(fieldLabels[base]?fieldLabels[base](kind):base)+(isTe?' (Telugu)':'')+(required?' *':'')
 
+if(kind==='member'&&k==='image')return <MemberCrop key={k} current={v} label={labelText}/>
 if(type==='checkbox'){
 return <label key={k} className={'checkLabel '+(full?'spanFull':'')}>
 <input type="checkbox" name={k} defaultChecked={!!v}/>

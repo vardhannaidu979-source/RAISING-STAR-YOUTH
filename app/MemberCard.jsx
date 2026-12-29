@@ -86,11 +86,24 @@ function drawMemberCard(canvas,{logo,photo,caption,name,role,code,year}){
   g.lineWidth=2
   g.stroke()
   const telugu='"Noto Sans Telugu", "Nirmala UI", sans-serif'
-  label(name.toUpperCase(),493,/[ఀ-౿]/.test(name)?'bold 30px '+telugu:'36px Impact, "Arial Black", sans-serif','#fff5da')
+  const headline='700 32px "Cinzel", Georgia, '+telugu
+  const enamel=g.createLinearGradient(0,475,0,507)
+  enamel.addColorStop(0,'#ffffff')
+  enamel.addColorStop(.52,'#fff4cd')
+  enamel.addColorStop(1,'#edac42')
+  g.save()
+  g.shadowColor='#26000f'
+  g.shadowBlur=9
+  g.shadowOffsetY=6
+  if(!/[ఀ-౿]/.test(name))g.letterSpacing='1px'
+  label(name.toUpperCase(),493,headline,enamel)
+  g.restore()
 
   const ribbon=g.createLinearGradient(27,0,353,0)
   ribbon.addColorStop(0,'#bf751f')
-  ribbon.addColorStop(.5,'#ffedac')
+  ribbon.addColorStop(.22,'#ffd675')
+  ribbon.addColorStop(.5,'#fff3c6')
+  ribbon.addColorStop(.78,'#ffcf68')
   ribbon.addColorStop(1,'#efac39')
   g.fillStyle=ribbon
   g.beginPath()
@@ -101,7 +114,21 @@ function drawMemberCard(canvas,{logo,photo,caption,name,role,code,year}){
   g.lineTo(27,572)
   g.lineTo(43,549)
   g.fill()
-  label(role.toUpperCase(),549,'900 18px Arial, '+telugu,'#37051a',280)
+  g.closePath()
+  g.strokeStyle='#ffea99'
+  g.stroke()
+  for(const pos of [59,321]){
+    g.save()
+    g.translate(pos,549)
+    g.rotate(Math.PI/4)
+    g.fillStyle='#821628'
+    g.fillRect(-4,-4,8,8)
+    g.restore()
+  }
+  g.save()
+  if(!/[ఀ-౿]/.test(role))g.letterSpacing='1.8px'
+  label(role.toUpperCase(),549,'700 20px "Cinzel", Georgia, '+telugu,'#53091a',238)
+  g.restore()
 
   if(caption){
     const stamp=document.createElement('canvas')
@@ -148,6 +175,7 @@ Promise.all([
 loadImg(logoSrc).catch(()=>loadImg('/rsy-logo.jpg')),
 photoSrc?loadImg(photoSrc).catch(()=>null):Promise.resolve(null),
 loadImg('/rsy-caption.png').catch(()=>null),
+document.fonts.load('700 32px "Cinzel"','RAISING STAR YOUTH').catch(()=>null),
 document.fonts.load('700 30px "Noto Sans Telugu"',rawName+rawRole).catch(()=>null),
 ]).then(([logo,photo,caption])=>{
 if(!active||!canvas.current)return
