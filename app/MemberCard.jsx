@@ -16,11 +16,12 @@ return cache.get(src)
 }
 
 function drawMemberCard(canvas,{logo,photo,caption,name,role,code,year}){
-  // The bulk card uses a 380 × 790 layout. Render at triple resolution for PNG exports.
-  canvas.width=1140
-  canvas.height=2370
+  // Center the 380-unit artwork on a 432 x 768 portrait canvas.
+  canvas.width=1080
+  canvas.height=1920
   const g=canvas.getContext('2d')
-  g.scale(3,3)
+  g.scale(2.5,2.5)
+  g.translate(26,0)
   g.imageSmoothingQuality='high'
   g.textAlign='center'
   g.textBaseline='middle'
@@ -56,7 +57,7 @@ function drawMemberCard(canvas,{logo,photo,caption,name,role,code,year}){
   bg.addColorStop(.62,'#450419')
   bg.addColorStop(1,'#170613')
   g.fillStyle=bg
-  g.fillRect(0,0,380,790)
+  g.fillRect(-26,0,432,768)
   g.save()
   g.translate(190,345)
   const rays=g.createRadialGradient(0,0,100,0,0,345)
@@ -73,7 +74,7 @@ function drawMemberCard(canvas,{logo,photo,caption,name,role,code,year}){
   }
   g.restore()
   g.strokeStyle='#fac878'
-  g.strokeRect(10,10,360,770)
+  g.strokeRect(-16,10,412,748)
   portrait(logo,71,49,2)
   label('RAISING STAR YOUTH',145,'bold 26px Georgia, serif','#ffe39a')
   g.letterSpacing='2px'
@@ -139,13 +140,13 @@ function drawMemberCard(canvas,{logo,photo,caption,name,role,code,year}){
     ctx.globalCompositeOperation='source-in'
     ctx.fillStyle='#fff'
     ctx.fillRect(0,0,stamp.width,stamp.height)
-    g.drawImage(stamp,61,585,258,86)
+    g.drawImage(stamp,94,588,192,64)
   }else{
-    label('మనల్ని ఎవడ్రా ఆపేది!',628,'bold 24px '+telugu,'#fff')
+    label('మనల్ని ఎవడ్రా ఆపేది!',620,'bold 18px '+telugu,'#fff')
   }
   g.letterSpacing='2px'
-  label('ID  /  '+code,703,'bold 16px monospace','#ffe096')
-  label('✦  GANESH CHATURTHI '+year+'  ✦',744,'bold 10px Arial','#ffe096')
+  label('ID  /  '+code,680,'bold 16px monospace','#ffe096')
+  label('✦  GANESH CHATURTHI '+year+'  ✦',738,'bold 10px Arial','#ffe096')
 }
 
 export default function MemberCard({member,order,s,te:siteTe,onClose}){
@@ -212,7 +213,7 @@ return <div className="idModal" role="dialog" aria-modal="true" aria-label="Memb
 <div className="idModalHead">
 <div>
 <h3>🪪 {siteTe?'సభ్యుల ID కార్డ్':'Member ID Card'}</h3>
-<p className="idModalSub">{memberCode} • 1140 × 2370</p>
+<p className="idModalSub">{memberCode} • 1080 × 1920</p>
 </div>
 <button type="button" className="idCloseBtn" aria-label="Close" onClick={onClose}>×</button>
 </div>

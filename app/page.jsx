@@ -423,7 +423,10 @@ return <div key={i} className="donorRow">
 </main>
 
 <footer>
-<span className="footerBrand"><img src={s.logo||'/rsy-logo.jpg'} alt={brand}/><span>{brand} • {tr(s,'address')||t('Jaggayyapeta','జగ్గయ్యపేట')}</span></span>
+<div className="footerBrand" lang="en">
+<img src="/vvv.webp" alt="" width="76" height="76" loading="lazy"/>
+<span>Website designed and developed by <strong>VVV</strong></span>
+</div>
 </footer>
 
 {selectedMember&&<MemberCard member={selectedMember.member} order={selectedMember.order} s={s} te={te} onClose={()=>setSelectedMember(null)}/>}
