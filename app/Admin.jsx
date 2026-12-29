@@ -6,6 +6,7 @@ import {authErrorMessage,firebaseReady,getAdminToken,sendAdminPasswordReset,sign
 import {youtube} from '../lib/sample'
 
 const sections=[
+{key:'messages',label:'App messages',icon:'🔔'},
 {key:'settings',label:'Settings',icon:'⚙️'},
 {key:'member',label:'Members',icon:'👥'},
 {key:'event',label:'Events',icon:'📅'},
@@ -106,6 +107,12 @@ setCounts(next)
 }
 
 async function reload(activeToken=token){
+if(kind==='messages'){
+const response=await fetch('/api/messages',{cache:'no-store'})
+if(!response.ok)throw Error('Unable to load the last message.')
+setEdit(await response.json()||{})
+return
+}
 const data=await api(activeToken,'list',table)
 let filtered=table==='content'?data.filter(x=>x.kind===kind):data
 if(kind==='member')filtered=sortByOrder(filtered)
@@ -244,7 +251,23 @@ Firebase admin login is active. Add <code>SUPABASE_SERVICE_ROLE_KEY</code> to <c
 </button>)}
 </div>
 
-{edit?<form key={kind+(edit.id||'new')+(edit.sort_order??'')} style={{display:'grid',gap:14}} onSubmit={e=>{e.preventDefault();run(()=>save(e.target))}}>
+{kind==='messages'?<form className="messageEditor" onSubmit={e=>{
+e.preventDefault()
+const row=Object.fromEntries(new FormData(e.currentTarget))
+if(!window.confirm('Send this popup to installed app users and notify subscribed phones?\n\n'+row.title+'\n'+row.body))return
+run(async()=>{
+const result=await api(token,'sendMessage',null,null,row)
+notice('Popup published. Phone notifications accepted: '+result.accepted+'. Failed: '+result.failed+'. Expired: '+result.expired+'.',result.failed?'info':'ok')
+})
+}}>
+<h3>App messages</h3>
+<p>Edit the latest message or write a new one. Sending replaces the current popup and alerts phones with notifications enabled.</p>
+{edit&&<>
+<label>Title<input name="title" required maxLength={80} defaultValue={edit.title||''}/></label>
+<label>Message<textarea name="body" required rows={5} maxLength={500} defaultValue={edit.body||''}/></label>
+<button type="submit" disabled={busy}>{busy?'Sending…':'Send to app users'}</button>
+</>}
+</form>:edit?<form key={kind+(edit.id||'new')+(edit.sort_order??'')} style={{display:'grid',gap:14}} onSubmit={e=>{e.preventDefault();run(()=>save(e.target))}}>
 <div className="toolbar" style={{marginBottom:0}}>
 <h3>{edit.id?'Edit ':'Add '}{currentSec.label}</h3>
 {kind!=='settings'&&<button type="button" className="btnSoft btnSm" onClick={()=>setEdit(null)}>← Back to list</button>}

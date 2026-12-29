@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {POST} from '../app/api/route.js'
+import {GET as messages,POST as subscribe} from '../app/api/messages/route.js'
 
 const projectId='raising-star-youth'
 const makeJwt=payload=>'e30.'+Buffer.from(JSON.stringify(payload)).toString('base64url')+'.sig'
@@ -13,10 +14,16 @@ delete process.env.SUPABASE_SERVICE_ROLE_KEY
 
 let lookupUser={email:'admin@example.com',disabled:false}
 let lookupOk=true
-global.fetch=async url=>{
+let stored
+global.fetch=async (url,options)=>{
 if(url.includes('identitytoolkit.googleapis.com')){
 return Response.json(lookupOk?{users:[lookupUser]}:{error:{message:'INVALID_ID_TOKEN'}},{status:lookupOk?200:400})
 }
+if(url.endsWith('/latest.json')){
+  if(options.method==='POST')stored=JSON.parse(options.body)
+  return Response.json(stored||null)
+}
+if(url.endsWith('/config/vapid.json'))return Response.json({publicKey:'public',privateKey:'private'})
 return Response.json([])
 }
 
@@ -51,4 +58,20 @@ assert.equal(await callApi(validToken,{action:'save',table:'settings',id:1,row:{
 assert.equal(await callApi(validToken,{action:'reorder',table:'content',items:[{id:'bad',sort_order:1}]}),400)
 assert.equal(await callApi(validToken,{action:'reorder',table:'content',items:[{id:'11111111-1111-4111-8111-111111111111',sort_order:1},{id:'22222222-2222-4222-8222-222222222222',sort_order:2}]}),200)
 
+const send={action:'sendMessage',row:{title:'Festival',body:'First message'}}
+assert.equal(await callApi(false,send),401)
+lookupUser.email='unapproved@example.com'
+assert.equal(await callApi(validToken,send),403)
+lookupUser.email='owner@example.com'
+assert.equal(await callApi(validToken,{...send,row:{title:'Title',body:'  '}}),400)
+assert.equal(stored,undefined)
+assert.equal(await callApi(validToken,send),200)
+const first=stored.id
+send.row.body='Edited message'
+assert.equal(await callApi(validToken,send),200)
+assert.notEqual(stored.id,first)
+const url='https://mock.invalid/api/messages'
+assert.equal((await (await messages(new Request(url))).json()).body,'Edited message')
+assert.deepEqual(await (await messages(new Request(url+'?key'))).json(),{key:'public'})
+assert.equal((await subscribe(new Request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(send)}))).status,400)
 console.log('Server checks passed')

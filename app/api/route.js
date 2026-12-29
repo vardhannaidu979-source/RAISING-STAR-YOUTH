@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {publish} from '../../lib/messages.js'
 
 const reply=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}})
 
@@ -110,6 +111,7 @@ try{
 const {action,table,id,row,items}=await req.json()
 if(action==='check')return reply({ok:true,email:verified.user.email,live:sb.ready})
 if(!sb.ready)return reply({error:'Connect Supabase (NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY) to manage live data.'},400)
+if(action==='sendMessage')return reply(await publish(row))
 if(!['content','settings','donors'].includes(table))throw Error('Invalid table')
 if(action==='list')return reply(await sbList(table))
 if(action==='reorder'){

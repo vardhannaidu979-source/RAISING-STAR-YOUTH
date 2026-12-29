@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import dynamic from 'next/dynamic'
+import AppMessages from './AppMessages'
 import {live,list} from '../lib/db'
 import handwriting from '../public/rsy-caption.png'
 import {getGaneshFestival} from '../lib/festival'
@@ -270,6 +271,7 @@ return <>
 {!live&&<div className="demoBanner">✦ {t('Preview mode — connect Firebase & Supabase in .env.local for live data','నమూనా మోడ్ — లైవ్ డేటా కోసం .env.local లో కనెక్ట్ చేయండి')}</div>}
 {err&&<div className="alert alertErr">{err} <button onClick={refresh}>Retry</button></div>}
 
+<AppMessages page={page} t={t}/>
 {page==='home'&&<>
 <section className="hero" ref={heroRef} onMouseMove={onHeroMove} onMouseLeave={onHeroLeave}>
 <img className="heroBg" fetchPriority="high" src="/home-ganesh.jpg?v=2" alt={t('Lord Ganesh','గణేశుడు')}/>
