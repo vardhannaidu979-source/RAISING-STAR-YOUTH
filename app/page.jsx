@@ -509,7 +509,11 @@ return <div key={i} className="donorRow">
 </a>
 <div className="footerBrand" lang="en">
 <img src="/vvv.webp" alt="" width="56" height="56" loading="lazy"/>
-<span><strong>VVV</strong>Web Makers &amp; Providers</span>
+<div className="vvvCredit">
+<small>Designed &amp; developed by</small>
+<strong><span className="sr-only">Triple V</span><span aria-hidden="true"><b>V</b><b>V</b><b>V</b></span></strong>
+<span>Vision · Voice · Value</span>
+</div>
 </div>
 </footer>
 
