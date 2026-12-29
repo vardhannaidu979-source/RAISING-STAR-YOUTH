@@ -81,7 +81,7 @@ return [...rows].sort((a,b)=>(a.sort_order??999999)-(b.sort_order??999999)||Stri
 function Countdown({t}){
 const [now,setNow]=useState(0)
 useEffect(()=>{setNow(Date.now());const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id)},[])
-if(!now)return null
+if(!now)return <div className="clock" aria-hidden="true" style={{visibility:'hidden'}}>{[0,1,2,3].map(i=><div key={i} className="clockBox"><b>00</b><span>—</span></div>)}</div>
 const fest=getGaneshFestival(now)
 if(fest.isLive){
 return <div className="heroStatusPill">🪔 {t('Celebrations are live!','ఉత్సవాలు జరుగుతున్నాయి!')}</div>
@@ -194,9 +194,7 @@ const t=(a,b)=>te?b:a
 const tr=(a,k)=>(te&&a?.[k+'_te'])||a?.[k]||''
 const brand=t('Raising Star Youth','రైజింగ్ స్టార్ యూత్')
 
-if(!data)return <main className={err?'emptyBox':'initialLoad'} style={{marginTop:40}}>{err||'Loading…'}{err&&<div style={{marginTop:12}}><button onClick={refresh}>Retry</button></div>}</main>
-
-const [s,items,donors]=data
+const [s,items,donors]=data??[sample,[],[]]
 const fest=getGaneshFestival()
 const displayStart=fest.start
 const displayEnd=fest.end
@@ -270,11 +268,11 @@ return <>
 
 <main className={page==='home'?'homeMain':''}>
 {!live&&<div className="demoBanner">✦ {t('Preview mode — connect Firebase & Supabase in .env.local for live data','నమూనా మోడ్ — లైవ్ డేటా కోసం .env.local లో కనెక్ట్ చేయండి')}</div>}
-{err&&<div className="alert alertErr">{err}</div>}
+{err&&<div className="alert alertErr">{err} <button onClick={refresh}>Retry</button></div>}
 
 {page==='home'&&<>
 <section className="hero" ref={heroRef} onMouseMove={onHeroMove} onMouseLeave={onHeroLeave}>
-<img className="heroBg" src="/home-ganesh.jpg?v=2" alt={t('Lord Ganesh','గణేశుడు')}/>
+<img className="heroBg" fetchPriority="high" src="/home-ganesh.jpg?v=2" alt={t('Lord Ganesh','గణేశుడు')}/>
 <div className="heroAura"/>
 <div className="heroScrim"/>
 <div className="heroCircles heroCirclesLeft">
@@ -318,6 +316,7 @@ return <>
 </div>
 </section>
 
+{data&&<>
 <div className="statsStrip">
 <a className="statCard" href="#event">
 <span className="statLabel">{t('Events','కార్యక్రమాలు')}</span>
@@ -372,6 +371,7 @@ return <>
 </div>
 <a className="btn" href="#poster">✧ {t('Open Poster Maker','పోస్టర్ తయారీ')}</a>
 </section>
+</>}
 </>}
 
 {page==='event'&&<>
