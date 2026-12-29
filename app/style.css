@@ -725,10 +725,10 @@ color:var(--muted);font-size:13.5px;
 }
 footer a{color:var(--wine);font-weight:650;text-decoration:none}
 footer a:hover{text-decoration:underline}
-.footerBrand{display:flex;align-items:center;gap:16px;text-align:left;font-weight:500;text-wrap:balance}
-.footerBrand img{width:76px;height:76px;border-radius:50%;border:2px solid #ce922a;padding:2px;flex-shrink:0}
-.footerBrand span{text-align:center;font-size:clamp(12px,3.5vw,14px);letter-spacing:.02em}
-.footerBrand strong{display:block;margin-bottom:5px;color:var(--wine);font:700 30px/1.1 "Cinzel",Georgia,serif;letter-spacing:.12em;padding-left:.12em}
+.footerBrand{display:flex;align-items:center;gap:12px;text-align:left;font-weight:500;text-wrap:balance}
+.footerBrand img{width:56px;height:56px;border-radius:50%;border:2px solid #ce922a;padding:2px;flex-shrink:0}
+.footerBrand span{text-align:center;font-size:clamp(11px,3vw,12px);letter-spacing:.02em}
+.footerBrand strong{display:block;margin-bottom:4px;color:var(--wine);font:700 22px/1.1 "Cinzel",Georgia,serif;letter-spacing:.12em;padding-left:.12em}
 
 /* Responsive */
 @media(hover:none){

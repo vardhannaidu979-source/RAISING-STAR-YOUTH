@@ -425,12 +425,12 @@ return <div key={i} className="donorRow">
 
 <footer>
 <div className="footerBrand" lang="en">
-<img src="/vvv.webp" alt="" width="76" height="76" loading="lazy"/>
+<img src="/vvv.webp" alt="" width="56" height="56" loading="lazy"/>
 <span><strong>VVV</strong>Web Makers &amp; Providers</span>
 </div>
 </footer>
 
-{selectedMember&&<MemberCard member={selectedMember.member} order={selectedMember.order} s={s} te={te} onClose={()=>setSelectedMember(null)}/>}
+{selectedMember&&<MemberCard member={selectedMember.member} order={selectedMember.order} te={te} onClose={()=>setSelectedMember(null)}/>}
 
 {lightbox&&<div className="lightbox" onClick={()=>setLightbox(null)}>
 <div className="lightboxInner" onClick={e=>e.stopPropagation()}>
