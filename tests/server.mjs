@@ -20,6 +20,7 @@ global.fetch=async (url,options)=>{
 if(url.includes('identitytoolkit.googleapis.com')){
 return Response.json(lookupOk?{users:[lookupUser]}:{error:{message:'INVALID_ID_TOKEN'}},{status:lookupOk?200:400})
 }
+if(url.includes('/config/admins/'))return Response.json({uid:'extra',email:'extra@example.com'})
 if(url.endsWith('/latest.json')){
   if(options.method==='POST')stored=JSON.parse(options.body)
   return Response.json(stored||null)
@@ -100,4 +101,13 @@ assert.equal((await runCountdown(morning-1)).skipped,true)
 assert.equal((await runCountdown(morning)).accepted,0)
 assert.equal((await runCountdown(morning)).skipped,true)
 assert.equal(stored.body,'Edited message')
+lookupUser={email:'extra@example.com',localId:'extra',emailVerified:false}
+assert.equal(await callApi(validToken,{action:'check'}),403)
+lookupUser.emailVerified=true
+assert.equal(await callApi(validToken,{action:'check'}),200)
+lookupUser.localId='different'
+assert.equal(await callApi(validToken,{action:'check'}),403)
+lookupUser.localId='extra'
+lookupUser.email='different@example.com'
+assert.equal(await callApi(validToken,{action:'check'}),403)
 console.log('Server checks passed')

@@ -41,7 +41,16 @@ return {error:'Invalid Firebase project token',status:401}
 }
 const allowed=adminAllowlist()
 if(!allowed.length)return {error:'Set ADMIN_EMAILS in server environment variables to approve admins.',status:403}
-if(!allowed.includes(user.email.toLowerCase()))return {error:'Approved admins only',status:403}
+if(!allowed.includes(user.email.toLowerCase())){
+const {url,serviceKey,ready}=supabaseConfig()
+if(!ready||!user.localId)return {error:'Approved admins only',status:403}
+const grant=await fetch(url+'/storage/v1/object/authenticated/rsy-messages/config/admins/'+encodeURIComponent(user.localId)+'.json',{
+cache:'no-store',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey}
+})
+const record=grant.ok?await grant.json():null
+if(record?.uid!==user.localId||record.email!==user.email.toLowerCase())return {error:'Approved admins only',status:403}
+if(user.emailVerified!==true)return {error:'Verify your email before signing in as an admin.',needsVerification:true,status:403}
+}
 return {user}
 }
 
@@ -88,7 +97,7 @@ const token=auth.slice(7)
 let verified
 try{verified=await verifyFirebaseAdmin(token)}
 catch{return reply({error:'Could not verify admin session'},401)}
-if(verified.error)return reply({error:verified.error},verified.status)
+if(verified.error)return reply({error:verified.error,needsVerification:verified.needsVerification},verified.status)
 
 const sb=supabaseConfig()
 const contentType=req.headers.get('content-type')||''

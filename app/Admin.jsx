@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react'
 import {upload} from '../lib/db'
 import MemberCrop from './MemberCrop'
-import {authErrorMessage,firebaseReady,getAdminToken,sendAdminPasswordReset,signInAdmin,signOutAdmin} from '../lib/firebase'
+import {authErrorMessage,firebaseReady,getAdminToken,sendAdminPasswordReset,signInAdmin,signOutAdmin,verifyAdminEmail} from '../lib/firebase'
 import {youtube} from '../lib/sample'
 
 const sections=[
@@ -70,7 +70,7 @@ headers:{Authorization:'Bearer '+activeToken,'Content-Type':'application/json'},
 body:JSON.stringify({action,table,id,row,items}),
 })
 const data=await res.json()
-if(!res.ok)throw Error(data.error)
+if(!res.ok)throw Object.assign(Error(data.error),{needsVerification:data.needsVerification})
 return data
 }
 
@@ -93,7 +93,7 @@ function notice(text,tone='ok'){setMsg({text,tone})}
 async function run(task){
 setBusy(true);setMsg(null)
 try{await task()}
-catch(e){notice(authErrorMessage(e),'err')}
+catch(e){setMsg({text:authErrorMessage(e),tone:'err',needsVerification:e.needsVerification})}
 finally{setBusy(false)}
 }
 
@@ -220,6 +220,10 @@ return <section className="card adminLoginWrap">
 <p className="sectionSub">{mode==='login'?'Sign in with your authorized committee email':'We will send a reset link to your email'}</p>
 </div>
 {msg&&<div role="status" className={'alert '+(msg.tone==='err'?'alertErr':msg.tone==='info'?'alertInfo':'alertOk')}>{msg.text}</div>}
+{msg?.needsVerification&&<button type="button" disabled={busy} onClick={()=>run(async()=>{
+await verifyAdminEmail()
+notice('Check your inbox for the verification link. Open it, then sign in again.','info')
+})}>Send verification email</button>}
 <form className="grid gap-3" onSubmit={e=>{e.preventDefault();run(()=>auth(new FormData(e.target)))}}>
 <label>Email address<input type="email" name="email" autoComplete="email" placeholder="admin@example.com" required/></label>
 {mode!=='forgot'&&<label>Password<input type="password" name="password" autoComplete="current-password" minLength={1} required/></label>}
