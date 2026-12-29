@@ -14,7 +14,7 @@ export const viewport={
 width:'device-width',
 initialScale:1,
 viewportFit:'cover',
-themeColor:'#4b0916',
+themeColor:'#000000',
 }
 
 export default function Layout({children}){

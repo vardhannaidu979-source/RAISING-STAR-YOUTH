@@ -141,11 +141,6 @@ setToken('');setAdminEmail('');setDbLive(false);setRows([]);setEdit(null);setMsg
 async function save(form){
 const f=new FormData(form)
 const crop=form.querySelector('[data-member-crop]')
-if(crop){
-const blob=await new Promise(resolve=>crop.toBlob(resolve,'image/png'))
-if(!blob)throw Error('Unable to crop this picture. Please choose another.')
-f.set('image',blob,'portrait.png')
-}
 const activeToken=await getAdminToken(token)
 const row=table==='content'?{kind}:{}
 if(kind==='video'&&!youtube(f.get('url')))throw Error('Enter a valid YouTube link.')
@@ -153,7 +148,8 @@ if(kind==='event'&&f.get('url')&&!String(f.get('url')).startsWith('https://'))th
 for(const k of fields[kind].split(' ')){
 const v=f.get(k)
 if(types[k]==='file'){
-if(v?.size)row[k]=await upload(v,activeToken)
+if(k==='image'&&crop)row[k]=await upload(crop,activeToken)
+else if(v?.size)row[k]=await upload(v,activeToken)
 else if(f.has('remove_'+k))row[k]=null
 }else if(types[k]==='checkbox'){
 row[k]=!!v
@@ -166,9 +162,17 @@ row[k]=Number.isFinite(parsed)&&parsed>=0?parsed:(rows.length+1)
 row[k]=String(v||'').trim()||null
 }
 }
-await api(activeToken,'save',table,edit.id,row)
+const saved=await api(activeToken,'save',table,edit.id,row)
+if(kind==='member'&&saved?.id){
+const next=sortByOrder([...rows.filter(item=>item.id!==saved.id),saved])
+setRows(next)
+setCounts(current=>({...current,member:next.length}))
+setEdit(null)
+void refresh()
+}else{
 await reload(activeToken)
 await refresh()
+}
 notice('Changes saved successfully.','ok')
 }
 

@@ -21,14 +21,28 @@ return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="c
 }
 
 const pages={
+
 home:['Home','ముఖపుట'],
 event:['Events','కార్యక్రమాలు'],
 gallery:['Gallery','చిత్రాలు'],
 member:['Members','సభ్యులు'],
 donor:['Donors','దాతలు'],
 poster:['Poster Maker','పోస్టర్'],
+usage:['Users','వినియోగదారులు'],
 contact:['Contact','సంప్రదించండి'],
 admin:['Admin','నిర్వాహకులు'],
+}
+
+async function recordUsage(){
+  try{
+    const mode=matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone?'app':'web'
+    const key='rsy-visitor-'+mode
+    const visitor=localStorage.getItem(key)||crypto.randomUUID()
+    localStorage.setItem(key,visitor)
+    if(localStorage.getItem(key+'-saved')===visitor)return
+    const response=await fetch('/api/usage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,visitor}),keepalive:true})
+    if(response.ok)localStorage.setItem(key+'-saved',visitor)
+  }catch{/* Storage may be disabled. */}
 }
 
 function initials(name=''){
@@ -57,6 +71,18 @@ export default function Home(){
 const [te,setTe]=useState(false)
 const [page,go]=useState('home')
 const [menu,toggle]=useState(false)
+const [usage,setUsage]=useState(null)
+const registration=useRef(null)
+useEffect(()=>{
+  registration.current??=recordUsage()
+  if(page!=='usage')return
+  let active=true
+  setUsage(null)
+  registration.current.then(()=>fetch('/api/usage',{cache:'no-store'}))
+    .then(res=>res.json()).then(data=>{if(active)setUsage(data)})
+    .catch(()=>{if(active)setUsage({error:true})})
+  return ()=>{active=false}
+},[page])
 const [search,setSearch]=useState('')
 const [memberSearch,setMemberSearch]=useState('')
 const [donorSort,setDonorSort]=useState('name')
@@ -106,12 +132,15 @@ scheduleParallax()
 
 useEffect(()=>()=>cancelAnimationFrame(parallaxRef.current.raf),[])
 
+const refreshId=useRef(0)
 async function refresh(){
 if(!live)return
+const request=++refreshId.current
 try{
 const [s,c,d]=await Promise.all(['settings','content','supporters'].map(x=>list(x)))
+if(request!==refreshId.current)return
 setData([s[0]||sample,c,d]);setErr('')
-}catch(e){setErr(e.message)}
+}catch(e){if(request===refreshId.current)setErr(e.message)}
 }
 
 useEffect(()=>{
@@ -436,6 +465,12 @@ return <div key={i} className="donorRow">
 <Poster {...{s,t,tr,items}}/>
 </>}
 
+{page==='usage'&&<section className="emptyBox" aria-live="polite">
+{usage?.error?t('Counts unavailable','గణాంకాలు అందుబాటులో లేవు'):<>
+<p>{t('Web users','వెబ్ వినియోగదారులు')} <strong>{usage?.web??'…'}</strong></p>
+<p>{t('App users','యాప్ వినియోగదారులు')} <strong>{usage?.app??'…'}</strong></p>
+</>}
+</section>}
 {page==='admin'&&<Admin refresh={refresh}/>}
 </main>
 

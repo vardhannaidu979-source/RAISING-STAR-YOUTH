@@ -60,7 +60,7 @@ headers:{
 apikey:serviceKey,
 Authorization:'Bearer '+serviceKey,
 ...(body!==undefined?{'Content-Type':isBlob?'image/webp':'application/json'}:{}),
-...(method==='PATCH'||method==='DELETE'?{Prefer:'return=representation'}:{}),
+...(method==='PATCH'||method==='DELETE'||(method==='POST'&&path==='/rest/v1/content')?{Prefer:'return=representation'}:{}),
 },
 body:isBlob?body:body!==undefined?JSON.stringify(body):undefined,
 })
@@ -124,10 +124,12 @@ if(id&&!/^(1|[0-9a-f-]{36})$/i.test(id))throw Error('Invalid id')
 if(table==='settings'&&(id!==1||action!=='save'))throw Error('Invalid settings change')
 const url='/rest/v1/'+table+(id?'?id=eq.'+id:'')
 let previous=[]
+let saved
 if(action==='delete'&&id)previous=await sbCall(url,'DELETE')
 else if(action==='save'&&row&&!Array.isArray(row)){
 if(id&&('image' in row||'logo' in row))previous=await sbCall(url)
-await sbCall(url,id?'PATCH':'POST',row)
+saved=await sbCall(url,id?'PATCH':'POST',row)
+if(table==='content'&&row.kind==='member'&&!saved?.length)throw Error('Member no longer exists. Reload the list.')
 }
 else throw Error('Invalid action')
 for(const field of ['image','logo']){
@@ -139,6 +141,6 @@ try{await sbCall('/storage/v1/object/festival','DELETE',{prefixes:[old.slice(pre
 catch{console.warn('Check unused festival image in Storage',old.slice(prefix.length))}
 }
 }
-return reply(true)
+return reply(saved?.[0]?.kind==='member'?saved[0]:true)
 }catch(e){return reply({error:e.message},400)}
 }
