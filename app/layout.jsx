@@ -7,7 +7,7 @@ import './style.css'
 export const metadata={
 title:'Raising Star Youth • Ganesh Chaturthi',
 description:'Celebrate Ganesh Chaturthi with Raising Star Youth — events, gallery, committee members, donors, and personalized festival posters.',
-icons:{icon:'/rsy-logo.jpg'},
+icons:{icon:'/rsy-round-192.png',apple:'/rsy-round-192.png'},
 }
 
 export const viewport={

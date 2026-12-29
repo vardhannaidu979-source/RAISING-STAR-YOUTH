@@ -1,4 +1,9 @@
 @import "tailwindcss";
+.appLaunch{display:none}
+@media (display-mode:standalone),(display-mode:minimal-ui){
+  .appLaunch{position:fixed;inset:0;z-index:2147483647;background:#000;display:grid;place-items:center}
+  .appLaunch img{width:min(78vw,62dvh,440px);height:auto;border-radius:50%}
+}
 
 :root{
 --wine:#6f1324;

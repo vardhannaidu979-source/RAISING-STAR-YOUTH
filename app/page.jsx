@@ -39,9 +39,9 @@ async function recordUsage(){
     const key='rsy-visitor-'+mode
     const visitor=localStorage.getItem(key)||crypto.randomUUID()
     localStorage.setItem(key,visitor)
-    if(localStorage.getItem(key+'-saved')===visitor)return
+    if(localStorage.getItem(key+'-stored')===visitor)return
     const response=await fetch('/api/usage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,visitor}),keepalive:true})
-    if(response.ok)localStorage.setItem(key+'-saved',visitor)
+    if(response.ok)localStorage.setItem(key+'-stored',visitor)
   }catch{/* Storage may be disabled. */}
 }
 
@@ -72,6 +72,11 @@ const [te,setTe]=useState(false)
 const [page,go]=useState('home')
 const [menu,toggle]=useState(false)
 const [usage,setUsage]=useState(null)
+const [launch,setLaunch]=useState(true)
+useEffect(()=>{
+  const timer=setTimeout(()=>setLaunch(false),1100)
+  return ()=>clearTimeout(timer)
+},[])
 const registration=useRef(null)
 useEffect(()=>{
   registration.current??=recordUsage()
@@ -79,6 +84,7 @@ useEffect(()=>{
   let active=true
   setUsage(null)
   registration.current.then(()=>fetch('/api/usage',{cache:'no-store'}))
+    .then(res=>{if(!res.ok)throw Error();return res})
     .then(res=>res.json()).then(data=>{if(active)setUsage(data)})
     .catch(()=>{if(active)setUsage({error:true})})
   return ()=>{active=false}
@@ -167,8 +173,9 @@ return()=>window.removeEventListener('keydown',onKey)
 const t=(a,b)=>te?b:a
 const tr=(a,k)=>(te&&a?.[k+'_te'])||a?.[k]||''
 const brand=t('Raising Star Youth','రైజింగ్ స్టార్ యూత్')
+const splash=(launch||(!data&&!err))&&<div className="appLaunch"><img src="/rsy-round-512.png" alt="Raising Star Youth" fetchPriority="high"/></div>
 
-if(!data)return <main className="emptyBox" style={{marginTop:40}}>{err||'Loading…'}{err&&<div style={{marginTop:12}}><button onClick={refresh}>Retry</button></div>}</main>
+if(!data)return <>{splash}<main className="emptyBox" style={{marginTop:40}}>{err||'Loading…'}{err&&<div style={{marginTop:12}}><button onClick={refresh}>Retry</button></div>}</main></>
 
 const [s,items,donors]=data
 const fest=getGaneshFestival()
@@ -226,6 +233,7 @@ return <article className="eventCard" key={a.id||i}>
 }
 
 return <>
+{splash}
 <header>
 <div className="bar">
 <a className="brand" href="#home">
