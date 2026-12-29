@@ -1,0 +1,50 @@
+﻿<!doctype html><meta charset=utf-8><title>RSY • Member cards</title>
+<style>
+body{background:#191619;color:white;font:16px Arial;margin:30px}textarea{display:block;width:95%;margin:15px 0;padding:10px}button{background:#ffcf70;padding:12px;border:none;font-weight:bold}main{display:flex;flex-wrap:wrap;gap:20px;margin-top:24px}
+canvas{width:min(100%,380px);height:auto;align-self:flex-start}
+@media print{aside{display:none}body,main{margin:0;display:block}canvas{display:block;width:432px;break-after:page}@page{size:432px 768px;margin:0}}
+</style>
+<aside><h2>Raising Star Youth / Bulk ID cards</h2>One row per registered member. Paste spreadsheet columns in order — name, role, member ID. Tabs or vertical bars separate fields. Select photos named by ID (e.g. RSY-001.jpg).
+<textarea id="rows" rows="5"></textarea>
+<input type=file multiple accept="image/*" id="photos"><button onclick="window.print()">Print / Save all as PDF</button> <output id="count"></output></aside>
+<main></main>
+
+<script>
+/*RENDERER*/
+const frame=new Image()
+frame.src='public/member-frame-2027.webp'
+
+const photos=document.querySelector('#photos'),rows=document.querySelector('#rows'),main=document.querySelector('main')
+const roster=/*ROSTER*/[]
+rows.value=roster.map(m=>[m.title,m.role,m.code].join(' | ')).join('\n')
+const portraits=new Map(roster.map(m=>[m.code.toLowerCase(),m.photo]))
+const images=new Map()
+photos.onchange=()=>{
+ for(const url of images.values()) URL.revokeObjectURL(url)
+ images.clear()
+ for(const file of photos.files) images.set(file.name.replace(/\.[^.]+$/,'').toLowerCase(),URL.createObjectURL(file))
+ render()
+}
+function render(){
+ main.replaceChildren()
+ let invalid=0
+ for(const line of rows.value.trim().split(/\r?\n/)){
+ if(!line.trim())continue
+ const [name,role,id]=line.split(/[|\t]/).map(x=>x.trim())
+ if(!name||!role||!id){invalid++;continue}
+ const card=document.createElement('canvas')
+ main.append(card)
+ const url=images.get(id.toLowerCase())||portraits.get(id.toLowerCase())
+ const photo=url?new Image():null
+ if(photo)photo.src=url
+ Promise.all([frame.decode(),photo?.decode()]).then(()=>{
+   if(card.isConnected)drawMemberCard(card,{frame,photo,name,role,code:id,year:id.split('-')[1]||'2027'})
+ }).catch(()=>{card.replaceWith('Unable to render '+id)})
+ }
+ document.querySelector('#count').textContent=main.children.length+' cards • '+invalid+' incomplete rows skipped'
+}
+if(!roster.length) location.replace('outputs/RSY-Members.html')
+if(!roster.length) document.querySelector("aside").prepend("Run node --env-file=.env.local build-cards.mjs to refresh the website roster. ")
+rows.oninput=render
+render()
+</script>

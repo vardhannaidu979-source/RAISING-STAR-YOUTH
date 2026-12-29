@@ -10,6 +10,16 @@ const Poster=dynamic(()=>import('./Poster'))
 const Admin=dynamic(()=>import('./Admin'))
 const MemberCard=dynamic(()=>import('./MemberCard'))
 
+const INSTAGRAM_URL='https://www.instagram.com/raising_star_youth?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw=='
+
+function InstagramIcon({size=18}){
+return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>
+<circle cx="12" cy="12" r="4.2"/>
+<circle cx="17.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/>
+</svg>
+}
+
 const pages={
 home:['Home','ముఖపుట'],
 event:['Events','కార్యక్రమాలు'],
@@ -195,6 +205,7 @@ return <>
 </a>
 <nav className={menu?'open':''}>{Object.keys(pages).slice(0,-1).map(link)}</nav>
 <div className="headerActions">
+<a className="igHeaderBtn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="@raising_star_youth"><InstagramIcon size={17}/></a>
 <button type="button" className="language" onClick={()=>{const next=!te;setTe(next);try{localStorage.setItem('lang',next?'te':'en')}catch{}}}>{t('తెలుగు','English')}</button>
 <a className={'adminBtn'+(page==='admin'?' active':'')} href="#admin">{t('Admin','నిర్వాహకులు')}</a>
 <button type="button" aria-label="Menu" className="menu" onClick={()=>toggle(!menu)}>{menu?'×':'☰'}</button>
@@ -410,6 +421,11 @@ return <div key={i} className="donorRow">
 <span className="contactLabel">✉️ {t('Email','ఇమెయిల్')}</span>
 {s.email?<a className="contactValue" href={'mailto:'+s.email}>{s.email}</a>:<span>{t('Coming soon','త్వరలో')}</span>}
 </section>
+<section className="card contactItem contactIg">
+<span className="contactLabel igLabel"><span className="igBadge"><InstagramIcon size={15}/></span> Instagram</span>
+<a className="contactValue" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">@raising_star_youth</a>
+<div><a className="btn btnIg btnSm" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"><InstagramIcon size={15}/> {t('Follow on Instagram','Instagram లో ఫాలో అవ్వండి')} ↗</a></div>
+</section>
 </div>
 </>}
 
@@ -424,6 +440,10 @@ return <div key={i} className="donorRow">
 </main>
 
 <footer>
+<a className="footerIg" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Raising Star Youth on Instagram">
+<span className="igBadge"><InstagramIcon size={16}/></span>
+<span>@raising_star_youth</span>
+</a>
 <div className="footerBrand" lang="en">
 <img src="/vvv.webp" alt="" width="56" height="56" loading="lazy"/>
 <span><strong>VVV</strong>Web Makers &amp; Providers</span>
