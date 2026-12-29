@@ -82,7 +82,9 @@ send.row.body='Edited message'
 assert.equal(await callApi(validToken,send),200)
 assert.notEqual(stored.id,first)
 const url='https://mock.invalid/api/messages'
-assert.equal((await (await messages(new Request(url))).json()).body,'Edited message')
+assert.equal(await (await messages(new Request(url))).json(),null)
+assert.equal(await callApi(false,{action:'lastMessage'}),401)
+assert.equal(await callApi(validToken,{action:'lastMessage'}),200)
 assert.deepEqual(await (await messages(new Request(url+'?key'))).json(),{key:'public'})
 assert.equal((await subscribe(new Request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(send)}))).status,400)
 const morning=Date.parse('2027-09-03T04:00:00Z')

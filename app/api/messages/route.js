@@ -1,8 +1,8 @@
-import {latest,publicKey,subscribe} from '../../../lib/messages.js'
+import {publicKey,subscribe} from '../../../lib/messages.js'
 
 export async function GET(request){
   try{
-    const value=new URL(request.url).searchParams.has('key')?{key:await publicKey()}:await latest()
+    const value=new URL(request.url).searchParams.has('key')?{key:await publicKey()}:null
     return Response.json(value,{headers:{'Cache-Control':'no-store'}})
   }catch{return new Response(null,{status:503})}
 }

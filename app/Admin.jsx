@@ -112,9 +112,7 @@ if(kind==='messages'){
 setDaily(null)
 const settings=await api(activeToken,'getCountdown')
 setDaily(settings.enabled)
-const response=await fetch('/api/messages',{cache:'no-store'})
-if(!response.ok)throw Error('Unable to load the last message.')
-setEdit(await response.json()||{})
+setEdit(await api(activeToken,'lastMessage')||{})
 return
 }
 const data=await api(activeToken,'list',table)
@@ -258,10 +256,10 @@ Firebase admin login is active. Add <code>SUPABASE_SERVICE_ROLE_KEY</code> to <c
 {kind==='messages'?<form className="messageEditor" onSubmit={e=>{
 e.preventDefault()
 const row=Object.fromEntries(new FormData(e.currentTarget))
-if(!window.confirm('Send this popup to installed app users and notify subscribed phones?\n\n'+row.title+'\n'+row.body))return
+if(!window.confirm('Send this notification to subscribed phones?\n\n'+row.title+'\n'+row.body))return
 run(async()=>{
 const result=await api(token,'sendMessage',null,null,row)
-notice('Popup published. Phone notifications accepted: '+result.accepted+'. Failed: '+result.failed+'. Expired: '+result.expired+'.',result.failed?'info':'ok')
+notice('Phone notifications accepted: '+result.accepted+'. Failed: '+result.failed+'. Expired: '+result.expired+'.',result.failed?'info':'ok')
 })
 }}>
 <h3>App messages</h3>
@@ -280,7 +278,7 @@ Daily Vinayaka Chavithi countdown
 <small>Scheduled for 9:30 AM IST. Phone notifications only, with no opening popup.</small>
 </div>}
 <h3>Manual message</h3>
-<p>Edit the latest message or write a new one. Sending replaces the current popup and alerts phones with notifications enabled.</p>
+<p>Edit the latest message or write a new one. Only phones with notifications enabled will receive it.</p>
 {edit&&<>
 <label>Title<input name="title" required maxLength={80} defaultValue={edit.title||''}/></label>
 <label>Message<textarea name="body" required rows={5} maxLength={500} defaultValue={edit.body||''}/></label>

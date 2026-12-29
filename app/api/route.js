@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {publish,countdownSettings,setCountdown} from '../../lib/messages.js'
+import {latest,publish,countdownSettings,setCountdown} from '../../lib/messages.js'
 
 const reply=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}})
 
@@ -111,6 +111,7 @@ try{
 const {action,table,id,row,items}=await req.json()
 if(action==='check')return reply({ok:true,email:verified.user.email,live:sb.ready})
 if(!sb.ready)return reply({error:'Connect Supabase (NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY) to manage live data.'},400)
+if(action==='lastMessage')return reply(await latest())
 if(action==='sendMessage')return reply(await publish(row))
 if(action==='getCountdown')return reply(await countdownSettings())
 if(action==='setCountdown')return reply(await setCountdown(row))
