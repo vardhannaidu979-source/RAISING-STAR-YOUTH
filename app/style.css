@@ -767,7 +767,11 @@ footer a:hover{text-decoration:underline}
 .heroCircles{transform:none !important}
 .heroAura{transform:none !important}
 }
+@media(width > 1080px){
+nav a[href="#admin"]{display:none}
+}
 @media(max-width:1080px){
+.adminBtn{display:none}
 nav{display:none}
 .menu{display:grid}
 nav.open{
@@ -840,7 +844,7 @@ white-space:normal;text-wrap:balance;overflow:visible;text-overflow:clip;
 }
 .headerActions{gap:4px}
 .igHeaderBtn{width:29px;height:29px;border-radius:8px}
-.adminBtn,.language{padding:5px 8px;font-size:11px}
+.language{padding:5px 8px;font-size:11px}
 .menu{width:34px;height:34px;font-size:16px}
 .hero{min-height:calc(90svh - 60px)}
 .hero:after{inset:8px;border-radius:12px}

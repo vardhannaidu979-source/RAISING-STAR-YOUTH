@@ -203,7 +203,7 @@ return <>
 <img src={s.logo||'/rsy-logo.jpg'} alt=""/>
 <span className="brandTitle">{brand}</span>
 </a>
-<nav className={menu?'open':''}>{Object.keys(pages).slice(0,-1).map(link)}</nav>
+<nav className={menu?'open':''}>{Object.keys(pages).map(link)}</nav>
 <div className="headerActions">
 <a className="igHeaderBtn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="@raising_star_youth"><InstagramIcon size={17}/></a>
 <button type="button" className="language" onClick={()=>{const next=!te;setTe(next);try{localStorage.setItem('lang',next?'te':'en')}catch{}}}>{t('తెలుగు','English')}</button>
