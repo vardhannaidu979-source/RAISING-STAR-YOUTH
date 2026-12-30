@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 import {upload} from '../lib/db'
+import {contentKind} from '../lib/gameCards'
 import MemberCrop from './MemberCrop'
 import GalleryCrop from './GalleryCrop'
 import {authErrorMessage,firebaseReady,getAdminToken,sendAdminPasswordReset,signInAdmin,signOutAdmin,verifyAdminEmail} from '../lib/firebase'
@@ -14,6 +15,7 @@ const sections=[
 {key:'announcement',label:'Announcements',icon:'📢'},
 {key:'donor',label:'Donors',icon:'🙏'},
 {key:'photo',label:'Photos',icon:'🖼️'},
+{key:'memory',label:'Memory Match',icon:'🎴'},
 {key:'video',label:'Videos',icon:'🎬'},
 {key:'template',label:'Templates',icon:'🎨'},
 {key:'ganesh',label:'Ganesh Art',icon:'🪔'},
@@ -26,6 +28,7 @@ event:'title title_te starts detail detail_te url',
 member:'title title_te detail detail_te sort_order image',
 donor:'name amount show_name show_amount',
 photo:'title title_te year image',
+memory:'title title_te image',
 video:'title title_te year url',
 template:'title title_te style color image',
 ganesh:'title title_te image',
@@ -103,7 +106,7 @@ if(!activeToken||!dbLive)return
 try{
 const [c,d]=await Promise.all([api(activeToken,'list','content'),api(activeToken,'list','donors')])
 const next={donor:d.length}
-for(const s of sections){if(s.key!=='settings'&&s.key!=='donor')next[s.key]=c.filter(x=>x.kind===s.key).length}
+for(const s of sections){if(s.key!=='settings'&&s.key!=='donor')next[s.key]=c.filter(x=>contentKind(x)===s.key).length}
 setCounts(next)
 }catch{}
 }
@@ -117,7 +120,7 @@ setEdit(await api(activeToken,'lastMessage')||{})
 return
 }
 const data=await api(activeToken,'list',table)
-let filtered=table==='content'?data.filter(x=>x.kind===kind):data
+let filtered=table==='content'?data.filter(x=>contentKind(x)===kind):data
 if(kind==='member')filtered=sortByOrder(filtered)
 setRows(filtered)
 setEdit(kind==='settings'?data[0]||{} :null)
@@ -172,7 +175,7 @@ row[k]=Number.isFinite(parsed)&&parsed>=0?parsed:(rows.length+1)
 row[k]=String(v||'').trim()||null
 }
 }
-if(kind==='photo')row.style=f.has('memory')?'memory':(edit.style==='memory'?null:edit.style)
+if(kind==='memory')Object.assign(row,{kind:'photo',style:'memory-card'})
 const saved=await api(activeToken,'save',table,edit.id,row)
 if(kind==='member'&&saved?.id){
 const next=sortByOrder([...rows.filter(item=>item.id!==saved.id),saved])
@@ -300,10 +303,6 @@ The Home screen background photo, Poster Maker default Ganesh image, and Ganesh 
 </div>}
 
 <div className="adminFormGrid">
-{kind==='photo'&&<label className="checkLabel spanFull">
-<input name="memory" type="checkbox" defaultChecked={edit.style==='memory'}/>
-<span>Use in Memory Match. Select at least two different photos. If none are selected, all gallery photos are eligible.</span>
-</label>}
 {fields[kind].split(' ').map(k=>{
 const base=k.replace('_te','')
 const isTe=k.endsWith('_te')
@@ -314,7 +313,7 @@ const full=type==='file'||type==='checkbox'||k==='url'||k==='address'||k==='addr
 const labelText=(fieldLabels[base]?fieldLabels[base](kind):base)+(isTe?' (Telugu)':'')+(required?' *':'')
 
 if(kind==='member'&&k==='image')return <MemberCrop key={k} current={v} label={labelText}/>
-if(kind==='photo'&&k==='image')return <GalleryCrop key={k} current={v} label={labelText}/>
+if((kind==='photo'||kind==='memory')&&k==='image')return <GalleryCrop key={k} current={v} label={kind==='memory'?'Card image *':labelText}/>
 if(type==='checkbox'){
 return <label key={k} className={'checkLabel '+(full?'spanFull':'')}>
 <input type="checkbox" name={k} defaultChecked={!!v}/>
@@ -353,15 +352,16 @@ v??(k==='color'?'#821628':'')
 <div className="toolbar" style={{marginBottom:0}}>
 <div>
 <h3>{currentSec.icon} {currentSec.label}</h3>
+{kind==='memory'&&<p className="sectionSub">Upload at least two different images. Each round uses up to eight pairs. These images only appear in the game.</p>}
 {kind==='member'&&<p className="sectionSub">Use ↑ / ↓ buttons to set the exact display order shown on the Members page.</p>}
 </div>
-<button type="button" onClick={()=>setEdit(kind==='member'?{sort_order:nextOrder}:{})}>+ Add {kind}</button>
+<button type="button" onClick={()=>setEdit(kind==='member'?{sort_order:nextOrder}:{})}>+ Add {kind==='memory'?'card':kind}</button>
 </div>
 
 {!rows.length?<div className="emptyBox">No {currentSec.label.toLowerCase()} added yet. Click <b>+ Add {kind}</b> to create your first item.</div>:<div className="adminList">
 {rows.map((a,i)=><div key={a.id} className="adminRow">
 {kind==='member'&&<span className="orderPill" title="Display position">#{i+1}</span>}
-{(kind==='member'||kind==='photo'||kind==='ganesh'||(kind==='template'&&a.image))&&a.image&&<img className={'adminThumb '+(kind==='member'?'':'adminThumbSq')} src={a.image} alt=""/>}
+{(kind==='member'||kind==='photo'||kind==='memory'||kind==='ganesh'||(kind==='template'&&a.image))&&a.image&&<img className={'adminThumb '+(kind==='member'?'':'adminThumbSq')} src={a.image} alt=""/>}
 <div className="adminRowInfo">
 <div className="adminRowTitle">{a.title||a.name}</div>
 <div className="adminRowSub">
@@ -369,7 +369,6 @@ v??(k==='color'?'#821628':'')
 {kind==='donor'&&'₹'+Number(a.amount||0).toLocaleString('en-IN')+(a.show_name||a.show_amount?' • Public':' • Hidden')}
 {kind==='event'&&a.starts&&new Date(a.starts).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' IST'}
 {(kind==='photo'||kind==='video')&&a.year}
-{kind==='photo'&&a.style==='memory'&&' · Memory Match'}
 {kind==='announcement'&&a.detail}
 {kind==='template'&&`${a.style||'arch'} • ${a.color||''}`}
 </div>

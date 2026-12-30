@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import dynamic from 'next/dynamic'
 import AppMessages from './AppMessages'
 import {live,list} from '../lib/db'
+import {contentKind} from '../lib/gameCards'
 import handwriting from '../public/rsy-caption.png'
 import {getGaneshFestival} from '../lib/festival'
 import {sample,demo,youtube} from '../lib/sample'
@@ -202,12 +203,12 @@ const [s,items,donors]=data??[sample,[],[]]
 const fest=getGaneshFestival()
 const displayStart=fest.start
 const displayEnd=fest.end
-const all=k=>items.filter(x=>x.kind===k)
+const all=k=>items.filter(x=>contentKind(x)===k)
 const members=sortMembers(all('member'))
 const events=[...all('event')].sort((a,b)=>Date.parse(a.starts)-Date.parse(b.starts))
 const upcomingEvents=events.filter(e=>!e.starts||Date.parse(e.starts)>=Date.now()-86400000)
 const announcements=all('announcement')
-const gallery=items.filter(x=>['video','photo'].includes(x.kind))
+const gallery=items.filter(x=>['video','photo'].includes(contentKind(x)))
 const years=[...new Set(gallery.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a)
 const filteredGallery=gallery.filter(a=>(mediaType==='all'||a.kind===mediaType)&&(mediaYear==='all'||String(a.year)===String(mediaYear)))
 
@@ -322,6 +323,11 @@ return <>
 </section>
 
 {data&&<>
+<a href="#memory" className="gameInvite">
+  <span className="gameFan" aria-hidden="true"><i>★</i><i>✿</i><i>★</i></span>
+  <span><strong>{t(...pages.memory)}</strong>{t('How few moves can you make?','ఎన్ని ప్రయత్నాల్లో జతలు కలపగలరు?')}</span>
+  <span className="btn btnGold">{t('Play now','ఆడండి')} →</span>
+</a>
 <div className="statsStrip">
 <a className="statCard" href="#event">
 <span className="statLabel">{t('Events','కార్యక్రమాలు')}</span>
@@ -489,7 +495,7 @@ return <div key={i} className="donorRow">
 </div>
 </>}
 
-{page==='memory'&&data&&<MemoryMatch photos={all('photo')} t={t} tr={tr}/>}
+{page==='memory'&&data&&<MemoryMatch photos={all('memory')} t={t} tr={tr}/>}
 {page==='poster'&&<>
 <div className="sectionHead pageHead">
 <div><h2 className="ornament">{t('Poster Maker','పోస్టర్ తయారీ')}</h2><p className="sectionSub">{t('Create a custom festival greeting for WhatsApp or Instagram','WhatsApp మరియు Instagram కోసం మీ స్వంత పోస్టర్')}</p></div>
