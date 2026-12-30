@@ -28,10 +28,20 @@ export default function GalleryCrop({current,label}){
   const [trim,setTrim]=useState(full)
   const [error,setError]=useState('')
 
+  function select(next){
+    input.current.setCustomValidity(next?'Wait for the photo preview.':'')
+    setImage(null)
+    setError('')
+    setTrim(full)
+    setFile(next)
+  }
+
   useEffect(()=>{
     if(!file)return
     const img=new Image()
-    const url=URL.createObjectURL(file)
+    const local=file instanceof File
+    img.crossOrigin='anonymous'
+    const url=local?URL.createObjectURL(file):file
     img.onload=()=>setImage(img)
     img.onerror=()=>{
       const message='Could not open this photo. Choose another image.'
@@ -41,7 +51,7 @@ export default function GalleryCrop({current,label}){
     img.src=url
     return ()=>{
       img.onload=img.onerror=null
-      URL.revokeObjectURL(url)
+      if(local)URL.revokeObjectURL(url)
     }
   },[file])
 
@@ -63,21 +73,17 @@ export default function GalleryCrop({current,label}){
   return <div className="spanFull galleryCrop">
     <label>{label}
       <input ref={input} type="file" name="image" required={!current}
-        accept="image/png,image/jpeg,image/webp" onChange={e=>{
-          const next=e.target.files[0]||null
-          e.target.setCustomValidity(next?'Wait for the photo preview.':'')
-          setImage(null)
-          setError('')
-          setTrim(full)
-          setFile(next)
-        }}/>
+        accept="image/png,image/jpeg,image/webp" onChange={e=>select(e.target.files[0]||null)}/>
     </label>
-    {!file&&current&&<div className="imgPreviewBox"><img src={current} alt="Current photo"/></div>}
+    {!file&&current&&<div className="imgPreviewBox"><img src={current} alt="Current photo"/>
+      <button type="button" onClick={()=>select(current)}>Crop existing photo</button>
+    </div>}
+    {file&&<button type="button" onClick={()=>{input.current.value='';select(null)}}>Cancel crop</button>}
     {error&&<span role="alert">{error}</span>}
     {file&&!image&&!error&&<span>Loading photo…</span>}
     {image&&<>
       <p className="sectionSub">Drag the corners or sides to crop. Drag inside to move. Save to keep the selected area.</p>
-      <canvas ref={canvas} data-gallery-crop hidden/>
+      <canvas ref={canvas} data-gallery-crop={file!==current||Object.values(trim).some(Boolean)?true:undefined} hidden/>
       <div className="cropBackdrop">
         <div className="cropPhoto" style={{width:`min(100%, ${55*image.naturalWidth/image.naturalHeight}vh)`,aspectRatio:image.naturalWidth/image.naturalHeight}}>
           <img src={image.src} draggable={false} alt="Full gallery photo"/>
@@ -103,7 +109,7 @@ export default function GalleryCrop({current,label}){
               setTrim(adjust(trim,e.target.dataset.edges,...delta,5,5))
             }}>
             {['Top','Right','Bottom','Left','Top Left','Top Right','Bottom Left','Bottom Right'].map(edges=>
-              <span key={edges} data-edges={edges} tabIndex={0} role="group" aria-label={edges+' crop handle, use arrow keys'}/>)}
+              <span className={['cropHandle',...edges.split(' ').map(side=>'crop'+side),edges.includes(' ')?'cropCorner':''].join(' ')} key={edges} data-edges={edges} tabIndex={0} role="group" aria-label={edges+' crop handle, use arrow keys'}/>)}
           </div>
         </div>
       </div>

@@ -503,16 +503,16 @@ display:grid;place-items:center;margin-bottom:8px;
 .cropFrame{position:absolute;touch-action:none;cursor:move;box-shadow:0 0 0 100vmax #0009,inset 0 0 0 2px white;
 background:linear-gradient(90deg,#fff8 1px,transparent 1px),linear-gradient(#fff8 1px,transparent 1px);
 background-size:calc(100% / 3) calc(100% / 3)}
-.cropFrame [data-edges]{position:absolute;inset:0;touch-action:none}
-.cropFrame [data-edges~=Top]{top:-17px;bottom:auto;height:34px;cursor:ns-resize}
-.cropFrame [data-edges~=Bottom]{bottom:-17px;top:auto;height:34px;cursor:ns-resize}
-.cropFrame [data-edges~=Left]{left:-17px;right:auto;width:34px;cursor:ew-resize}
-.cropFrame [data-edges~=Right]{right:-17px;left:auto;width:34px;cursor:ew-resize}
-.cropFrame [data-edges]::after{content:"";position:absolute;inset:0;margin:auto;width:24px;height:5px;background:white;box-shadow:0 1px 4px #0008;border-radius:4px;pointer-events:none}
-.cropFrame [data-edges=Left]::after,.cropFrame [data-edges=Right]::after{width:5px;height:24px}
-.cropFrame [data-edges*=" "]{cursor:nwse-resize}
-.cropFrame [data-edges="Top Right"],.cropFrame [data-edges="Bottom Left"]{cursor:nesw-resize}
-.cropFrame [data-edges*=" "]::after{width:15px;height:15px;border-radius:50%}
+.cropFrame .cropHandle{position:absolute;inset:0;touch-action:none}
+.cropFrame .cropTop{top:-17px;bottom:auto;height:34px;cursor:ns-resize}
+.cropFrame .cropBottom{bottom:-17px;top:auto;height:34px;cursor:ns-resize}
+.cropFrame .cropLeft{left:-17px;right:auto;width:34px;cursor:ew-resize}
+.cropFrame .cropRight{right:-17px;left:auto;width:34px;cursor:ew-resize}
+.cropFrame .cropHandle::after{content:"";position:absolute;inset:0;margin:auto;width:24px;height:5px;background:white;box-shadow:0 1px 4px #0008;border-radius:4px;pointer-events:none}
+.cropFrame .cropLeft::after,.cropFrame .cropRight::after{width:5px;height:24px}
+.cropFrame .cropCorner{cursor:nwse-resize}
+.cropFrame .cropTop.cropRight,.cropFrame .cropBottom.cropLeft{cursor:nesw-resize}
+.cropFrame .cropCorner::after{width:15px;height:15px;border-radius:50%}
 .galleryCrop button{justify-self:center}
 .memberCrop{display:grid;gap:10px;justify-items:center;min-width:0}
 .memberCrop label{width:100%;min-width:0}
