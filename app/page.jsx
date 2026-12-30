@@ -11,6 +11,7 @@ const Poster=dynamic(()=>import('./Poster'))
 const Admin=dynamic(()=>import('./Admin'))
 const MemberCard=dynamic(()=>import('./MemberCard'))
 
+const VENUE_MAP_URL='https://www.google.com/maps/place/RAISING+STAR+YOUTH/@16.8961693,80.1147953,59m/data=!3m1!1e3!4m14!1m7!3m6!1s0x3a35a9004c7b5dff:0x600c6b7ef41293b1!2sRAISING+STAR+YOUTH!8m2!3d16.8961177!4d80.1149946!16s%2Fg%2F11w_hmhm_6!3m5!1s0x3a35a9004c7b5dff:0x600c6b7ef41293b1!8m2!3d16.8961177!4d80.1149946!16s%2Fg%2F11w_hmhm_6'
 const INSTAGRAM_URL='https://www.instagram.com/raising_star_youth?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw=='
 
 function InstagramIcon({size=18}){
@@ -463,8 +464,8 @@ return <div key={i} className="donorRow">
 <div className="contactGrid">
 <section className="card contactItem">
 <span className="contactLabel">📍 {t('Festival Venue','వేదిక')}</span>
-<span className="contactValue">{tr(s,'address')||t('Venue coming soon','వివరాలు త్వరలో')}</span>
-{s.address&&<div><a className="btn btnSoft btnSm" href={mapUrl()} target="_blank" rel="noreferrer">{t('Open Google Maps','మ్యాప్ తెరవండి')} ↗</a></div>}
+<span className="contactValue">{tr(s,'address')||brand}</span>
+<div><a className="btn btnSoft btnSm" href={VENUE_MAP_URL} target="_blank" rel="noreferrer">{t('Open Google Maps','మ్యాప్ తెరవండి')} ↗</a></div>
 </section>
 <section className="card contactItem">
 <span className="contactLabel">📅 {t('Festival Dates','ఉత్సవ తేదీలు')}</span>
