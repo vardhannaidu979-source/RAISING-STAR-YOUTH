@@ -9,7 +9,7 @@ import {getGaneshFestival} from '../lib/festival'
 import {sample,demo,youtube} from '../lib/sample'
 
 const Poster=dynamic(()=>import('./Poster'))
-const MemoryMatch=dynamic(()=>import('./MemoryMatch'))
+const PicturePuzzle=dynamic(()=>import('./PicturePuzzle'))
 const Admin=dynamic(()=>import('./Admin'))
 const MemberCard=dynamic(()=>import('./MemberCard'))
 
@@ -32,7 +32,7 @@ gallery:['Gallery','చిత్రాలు'],
 member:['Members','సభ్యులు'],
 donor:['Donors','దాతలు'],
 poster:['Poster Maker','పోస్టర్'],
-memory:['Memory Match','జ్ఞాపక ఆట'],
+puzzle:['Picture Puzzle','చిత్ర పజిల్'],
 usage:['Users','వినియోగదారులు'],
 contact:['Contact','సంప్రదించండి'],
 admin:['Admin','నిర్వాహకులు'],
@@ -100,6 +100,32 @@ return <div className="clock">{vals.map((v,i)=><div className="clockBox" key={i}
 export default function Home(){
 const [te,setTe]=useState(false)
 const [page,go]=useState('home')
+const [puzzleVisible,setPuzzleVisible]=useState(live?null:true)
+useEffect(()=>{
+  if(!live||page==='admin')return
+  let active=true,pending=false
+  async function check(){
+    if(document.hidden||pending)return
+    pending=true
+    try{
+      const response=await fetch('/api/puzzle?visibility=1',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+      const enabled=response.ok&&(await response.json()).enabled===true
+      if(active)setPuzzleVisible(enabled)
+    }catch{if(active)setPuzzleVisible(false)}
+    finally{pending=false}
+  }
+  check()
+  const timer=setInterval(check,15000)
+  document.addEventListener('visibilitychange',check)
+  return ()=>{
+    active=false
+    clearInterval(timer)
+    document.removeEventListener('visibilitychange',check)
+  }
+},[page])
+useEffect(()=>{
+  if(page==='puzzle'&&puzzleVisible===false)location.replace('#home')
+},[page,puzzleVisible])
 const [menu,toggle]=useState(false)
 const [usage,setUsage]=useState(null)
 const registration=useRef(null)
@@ -178,7 +204,7 @@ useEffect(()=>{
 try{setTe(localStorage.getItem('lang')==='te')}catch{}
 function route(){
 const hash=location.hash.slice(1)
-go(Object.hasOwn(pages,hash)?hash:'home')
+go(hash==='memory'?'puzzle':Object.hasOwn(pages,hash)?hash:'home')
 toggle(false);window.scrollTo(0,0)
 }
 route();refresh()
@@ -261,7 +287,7 @@ return <>
 <img src={s.logo||'/rsy-logo.jpg'} alt=""/>
 <span className="brandTitle">{brand}</span>
 </a>
-<nav className={menu?'open':''}>{Object.keys(pages).map(link)}</nav>
+<nav className={menu?'open':''}>{Object.keys(pages).filter(k=>k!=='puzzle'||puzzleVisible).map(link)}</nav>
 <div className="headerActions">
 <a className="igHeaderBtn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="@raising_star_youth"><InstagramIcon size={17}/></a>
 <button type="button" className="language" onClick={()=>{const next=!te;setTe(next);try{localStorage.setItem('lang',next?'te':'en')}catch{}}}>{t('తెలుగు','English')}</button>
@@ -323,11 +349,11 @@ return <>
 </section>
 
 {data&&<>
-<a href="#memory" className="gameInvite">
-  <span className="gameFan" aria-hidden="true"><i>★</i><i>✿</i><i>★</i></span>
-  <span><strong>{t(...pages.memory)}</strong>{t('How few moves can you make?','ఎన్ని ప్రయత్నాల్లో జతలు కలపగలరు?')}</span>
+{puzzleVisible&&<a href="#puzzle" className="gameInvite">
+  <span className="gameFan" aria-hidden="true"><i>✦</i><i>🧩</i><i>✦</i></span>
+  <span><strong>{t(...pages.puzzle)}</strong>{t('Solve the picture to unlock the next round.','చిత్రాన్ని పూర్తి చేసి తదుపరి రౌండ్ ఆడండి.')}</span>
   <span className="btn btnGold">{t('Play now','ఆడండి')} →</span>
-</a>
+</a>}
 <div className="statsStrip">
 <a className="statCard" href="#event">
 <span className="statLabel">{t('Events','కార్యక్రమాలు')}</span>
@@ -495,7 +521,7 @@ return <div key={i} className="donorRow">
 </div>
 </>}
 
-{page==='memory'&&data&&<MemoryMatch photos={all('memory')} t={t} tr={tr}/>}
+{page==='puzzle'&&puzzleVisible&&(data||err)&&<PicturePuzzle photos={all('puzzle')} t={t} tr={tr} onHidden={()=>setPuzzleVisible(false)}/>}
 {page==='poster'&&<>
 <div className="sectionHead pageHead">
 <div><h2 className="ornament">{t('Poster Maker','పోస్టర్ తయారీ')}</h2><p className="sectionSub">{t('Create a custom festival greeting for WhatsApp or Instagram','WhatsApp మరియు Instagram కోసం మీ స్వంత పోస్టర్')}</p></div>
@@ -509,7 +535,7 @@ return <div key={i} className="donorRow">
 <UserTotal label={t('App users','యాప్ వినియోగదారులు')} total={usage?.app}/>
 </>}
 </section>}
-{page==='admin'&&<Admin refresh={refresh}/>}
+{page==='admin'&&<Admin refresh={refresh} onPuzzleVisibility={setPuzzleVisible}/>}
 </main>
 
 <footer>

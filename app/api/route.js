@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {latest,publish,countdownSettings,setCountdown} from '../../lib/messages.js'
+import {latest,publish,countdownSettings,setCountdown,puzzleSettings,setPuzzleVisibility} from '../../lib/messages.js'
 
 const reply=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}})
 
@@ -124,6 +124,8 @@ if(action==='lastMessage')return reply(await latest())
 if(action==='sendMessage')return reply(await publish(row))
 if(action==='getCountdown')return reply(await countdownSettings())
 if(action==='setCountdown')return reply(await setCountdown(row))
+if(action==='getPuzzleVisibility')return reply(await puzzleSettings())
+if(action==='setPuzzleVisibility')return reply(await setPuzzleVisibility(row))
 if(!['content','settings','donors'].includes(table))throw Error('Invalid table')
 if(action==='list')return reply(await sbList(table))
 if(action==='reorder'){

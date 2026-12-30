@@ -5,7 +5,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "test": "node tests/server.mjs"
+    "test": "node tests/server.mjs && node tests/puzzle.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^6.0.0",

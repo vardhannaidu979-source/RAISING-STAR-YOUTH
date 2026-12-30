@@ -15,7 +15,7 @@ const sections=[
 {key:'announcement',label:'Announcements',icon:'📢'},
 {key:'donor',label:'Donors',icon:'🙏'},
 {key:'photo',label:'Photos',icon:'🖼️'},
-{key:'memory',label:'Memory Match',icon:'🎴'},
+{key:'puzzle',label:'Picture Puzzle',icon:'🎴'},
 {key:'video',label:'Videos',icon:'🎬'},
 {key:'template',label:'Templates',icon:'🎨'},
 {key:'ganesh',label:'Ganesh Art',icon:'🪔'},
@@ -28,7 +28,7 @@ event:'title title_te starts detail detail_te url',
 member:'title title_te detail detail_te sort_order image',
 donor:'name amount show_name show_amount',
 photo:'title title_te year image',
-memory:'title title_te image',
+puzzle:'title title_te image',
 video:'title title_te year url',
 template:'title title_te style color image',
 ganesh:'title title_te image',
@@ -78,7 +78,7 @@ if(!res.ok)throw Object.assign(Error(data.error),{needsVerification:data.needsVe
 return data
 }
 
-export default function Admin({refresh}){
+export default function Admin({refresh,onPuzzleVisibility}){
 const [token,setToken]=useState('')
 const [adminEmail,setAdminEmail]=useState('')
 const [dbLive,setDbLive]=useState(false)
@@ -90,6 +90,7 @@ const [edit,setEdit]=useState(null)
 const [msg,setMsg]=useState(null)
 const [busy,setBusy]=useState(false)
 const [countdown,setDaily]=useState(null)
+const [puzzleVisible,setPuzzleVisible]=useState(null)
 const table=kind==='donor'?'donors':kind==='settings'?'settings':'content'
 
 function notice(text,tone='ok'){setMsg({text,tone})}
@@ -112,6 +113,12 @@ setCounts(next)
 }
 
 async function reload(activeToken=token){
+if(kind==='puzzle'){
+setPuzzleVisible(null)
+const {enabled}=await api(activeToken,'getPuzzleVisibility')
+setPuzzleVisible(enabled)
+onPuzzleVisibility(enabled)
+}
 if(kind==='messages'){
 setDaily(null)
 const settings=await api(activeToken,'getCountdown')
@@ -175,7 +182,7 @@ row[k]=Number.isFinite(parsed)&&parsed>=0?parsed:(rows.length+1)
 row[k]=String(v||'').trim()||null
 }
 }
-if(kind==='memory')Object.assign(row,{kind:'photo',style:'memory-card'})
+if(kind==='puzzle')Object.assign(row,{kind:'photo',style:'puzzle-image'})
 const saved=await api(activeToken,'save',table,edit.id,row)
 if(kind==='member'&&saved?.id){
 const next=sortByOrder([...rows.filter(item=>item.id!==saved.id),saved])
@@ -262,6 +269,21 @@ Firebase admin login is active. Add <code>SUPABASE_SERVICE_ROLE_KEY</code> to <c
 </button>)}
 </div>
 
+{kind==='puzzle'&&puzzleVisible!==null&&<div className="alert alertInfo">
+<label className="checkLabel">
+<input type="checkbox" role="switch" checked={puzzleVisible} onChange={e=>{
+const enabled=e.target.checked
+run(async()=>{
+const result=await api(token,'setPuzzleVisibility',null,null,{enabled})
+setPuzzleVisible(result.enabled)
+onPuzzleVisibility(result.enabled)
+notice(result.enabled?'Picture Puzzle is now visible.':'Picture Puzzle is now hidden.')
+})
+}}/>
+<strong>Show Picture Puzzle to visitors · {puzzleVisible?'On':'Off'}</strong>
+</label>
+<small>Turning this off closes active games. Saved progress, pictures and scores are kept.</small>
+</div>}
 {kind==='messages'?<form className="messageEditor" onSubmit={e=>{
 e.preventDefault()
 const row=Object.fromEntries(new FormData(e.currentTarget))
@@ -313,7 +335,7 @@ const full=type==='file'||type==='checkbox'||k==='url'||k==='address'||k==='addr
 const labelText=(fieldLabels[base]?fieldLabels[base](kind):base)+(isTe?' (Telugu)':'')+(required?' *':'')
 
 if(kind==='member'&&k==='image')return <MemberCrop key={k} current={v} label={labelText}/>
-if((kind==='photo'||kind==='memory')&&k==='image')return <GalleryCrop key={k} current={v} label={kind==='memory'?'Card image *':labelText}/>
+if((kind==='photo'||kind==='puzzle')&&k==='image')return <GalleryCrop key={k} current={v} label={kind==='puzzle'?'Puzzle image *':labelText}/>
 if(type==='checkbox'){
 return <label key={k} className={'checkLabel '+(full?'spanFull':'')}>
 <input type="checkbox" name={k} defaultChecked={!!v}/>
@@ -352,16 +374,16 @@ v??(k==='color'?'#821628':'')
 <div className="toolbar" style={{marginBottom:0}}>
 <div>
 <h3>{currentSec.icon} {currentSec.label}</h3>
-{kind==='memory'&&<p className="sectionSub">Upload at least two different images. Each round uses up to eight pairs. These images only appear in the game.</p>}
+{kind==='puzzle'&&<p className="sectionSub">Each image adds a round at every difficulty. Square images work best. Built-in puzzles are always available.</p>}
 {kind==='member'&&<p className="sectionSub">Use ↑ / ↓ buttons to set the exact display order shown on the Members page.</p>}
 </div>
-<button type="button" onClick={()=>setEdit(kind==='member'?{sort_order:nextOrder}:{})}>+ Add {kind==='memory'?'card':kind}</button>
+<button type="button" onClick={()=>setEdit(kind==='member'?{sort_order:nextOrder}:{})}>+ Add {kind==='puzzle'?'picture':kind}</button>
 </div>
 
-{!rows.length?<div className="emptyBox">No {currentSec.label.toLowerCase()} added yet. Click <b>+ Add {kind}</b> to create your first item.</div>:<div className="adminList">
+{!rows.length?<div className="emptyBox">No {currentSec.label.toLowerCase()} added yet. Click <b>+ Add {kind==='puzzle'?'picture':kind}</b> to create your first item.</div>:<div className="adminList">
 {rows.map((a,i)=><div key={a.id} className="adminRow">
 {kind==='member'&&<span className="orderPill" title="Display position">#{i+1}</span>}
-{(kind==='member'||kind==='photo'||kind==='memory'||kind==='ganesh'||(kind==='template'&&a.image))&&a.image&&<img className={'adminThumb '+(kind==='member'?'':'adminThumbSq')} src={a.image} alt=""/>}
+{(kind==='member'||kind==='photo'||kind==='puzzle'||kind==='ganesh'||(kind==='template'&&a.image))&&a.image&&<img className={'adminThumb '+(kind==='member'?'':'adminThumbSq')} src={a.image} alt=""/>}
 <div className="adminRowInfo">
 <div className="adminRowTitle">{a.title||a.name}</div>
 <div className="adminRowSub">
