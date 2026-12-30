@@ -8,6 +8,7 @@
     "test": "node tests/server.mjs && node tests/puzzle.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/fredoka": "^6.0.0",
     "@fontsource/cinzel": "^6.0.0",
     "@fontsource/metal-mania": "^6.0.0",
     "@fontsource/noto-sans-telugu": "^5.2.0",

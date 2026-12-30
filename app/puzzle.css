@@ -1,4 +1,9 @@
 .puzzle{max-width:1000px;margin:20px auto;text-align:center;color:#451423}
+html:has(.puzzle){overscroll-behavior-x:contain}
+.puzzle,.puzzle h2.ornament,.puzzle h3,.puzzle button,.puzzle select,.puzzle .puzzleTools b,.puzzle .previewCount{font-family:'Fredoka Variable','Noto Sans Telugu',system-ui,sans-serif}
+.puzzle h2.ornament{font-size:clamp(30px,5vw,44px);font-weight:650;letter-spacing:-.02em}
+.puzzle .puzzleRanks h3{font-size:23px;font-weight:600}
+.puzzle .rankRows td:last-child{font-family:ui-monospace,Consolas,monospace;font-size:.93em}
 .puzzle .sectionSub{margin:6px auto 14px}
 .puzzle .playerLine{font-size:14px;margin-bottom:14px}
 .puzzle .playerLine button{font-size:12px;padding:6px 12px}
@@ -40,25 +45,37 @@
 .rankRows{max-height:460px;overflow:auto}
 .rankRows table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums;color:#461a26}
 .rankRows th,.rankRows td{padding:13px 7px;text-align:left;border-bottom:1px solid #eddebf}
-.rankRows th{position:sticky;top:0;background:#f9eacb;color:#683448;font-size:12px}
+.rankRows th{position:sticky;top:0;z-index:2;background:#f9eacb;color:#683448;font-size:12px}
 .rankRows :is(th,td):nth-child(2){overflow-wrap:anywhere}
 .rankRows :is(th,td):is(:first-child,:nth-child(3)){text-align:center}
 .rankRows :is(th,td):last-child{text-align:right;padding-right:14px;white-space:nowrap}
 .rankRows td:last-child{color:#11584f;font-weight:700}
-.rankRows td span{display:inline-block;min-width:25px;line-height:25px;border-radius:50%;font-weight:700}
-.rankRows tr:first-child td span{background:#ffda7a}
-.rankRows tr:nth-child(2) td span{background:#dce4e8}
-.rankRows tr:nth-child(3) td span{background:#efbf98}
+.rankRows td:first-child{padding:7px 4px;width:54px}
+.rankBadge{display:inline-grid;position:relative;width:clamp(35px,5vw,44px);vertical-align:middle;filter:drop-shadow(0 2px 1px #3f17152b)}
+.rankBadge[data-place="1"]{--gem:#ffd349;--rim:#995000}
+.rankBadge[data-place="2"]{--gem:#d7e6f5;--rim:#4b627e}
+.rankBadge[data-place="3"]{--gem:#ffb77c;--rim:#903e22}
+.rankBadge[data-place="4"]{--gem:#6cf1cb;--rim:#006559}
+.rankBadge[data-place="5"]{--gem:#cea6ff;--rim:#6431a1}
+.rankBadge svg{width:100%;height:auto}
+.rankBadge b{position:absolute;inset:0 0 15%;display:grid;place-items:center;color:white;font-size:17px;font-weight:650;text-shadow:0 1px 2px #25112288}
+.rankBadge:after{content:"";position:absolute;inset:7% 8% 22%;border-radius:50%;background:linear-gradient(115deg,transparent 42%,#fff9 50%,transparent 58%) 100% 50%/320% 100%}
 .rankRows tr[aria-current=true]{background:#dff4ec;box-shadow:inset 3px 0 #19836b;font-weight:700}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:9px;height:15px;animation:puzzleFall 1.7s ease-in forwards}
 @keyframes puzzleFall{to{top:110%;transform:rotate(640deg) translateX(20px)}}
 @media(prefers-reduced-motion:no-preference){
+  .rankBadge{animation:medalEnter .55s cubic-bezier(.2,1.6,.4,1) var(--delay) both}
+  .rankBadge:after{animation:medalGlint 4s ease-in-out var(--delay) infinite}
+  .rankBadge[data-place="1"] svg{animation:goldGlow 2.8s ease-in-out infinite}
   .puzzleLayout,.winPanel,.previewCount,.playerForm{animation:puzzleEnter .32s ease-out}
   .tileMark i:last-child{animation:puzzleSlide 2.8s ease-in-out infinite}
   .pictureBoard>button{animation:dealTile .35s ease-out}
   .advanceBar{animation:nextLevel 5s linear forwards}
 }
+@keyframes medalEnter{from{opacity:0;transform:scale(.35) rotate(-28deg)}to{opacity:1;transform:none}}
+@keyframes medalGlint{0%,65%{background-position:100% 50%}95%,100%{background-position:0 50%}}
+@keyframes goldGlow{50%{filter:drop-shadow(0 0 4px #ffb322c9)}}
 @keyframes puzzleEnter{from{opacity:0;transform:translateY(10px) scale(.97)}}
 @keyframes puzzleSlide{0%,100%{transform:translate(40%,25%) rotate(18deg)}35%,70%{transform:none}}
 @keyframes dealTile{from{opacity:.3;scale:.65}}

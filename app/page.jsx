@@ -101,6 +101,7 @@ return <div className="clock">{vals.map((v,i)=><div className="clockBox" key={i}
 export default function Home(){
 const [te,setTe]=useState(false)
 const [page,go]=useState('home')
+const puzzleSession=useRef(false)
 const [puzzleVisible,setPuzzleVisible]=useState(live?null:true)
 useEffect(()=>{
   if(!live||page==='admin')return
@@ -204,7 +205,18 @@ useEffect(()=>{
 try{setTe(localStorage.getItem('lang')==='te')}catch{}
 function route(){
 const hash=location.hash.slice(1)
-go(hash==='memory'?'puzzle':Object.hasOwn(pages,hash)?hash:'home')
+const destination=hash==='memory'?'puzzle':Object.hasOwn(pages,hash)?hash:'home'
+if(puzzleSession.current&&destination!=='puzzle'){
+  const leave=document.documentElement.lang==='te'
+    ?'ఆట నుండి బయటకు వెళ్లాలా? పూర్తి చేసిన స్థాయులు సేవ్ అవుతాయి.'
+    :'Leave Picture Puzzle? Completed levels are saved, but an unfinished round will be lost.'
+  if(!window.confirm(leave)){
+    window.history.replaceState(window.history.state,'','#puzzle')
+    return
+  }
+  puzzleSession.current=false
+}
+go(destination)
 toggle(false);window.scrollTo(0,0)
 }
 route();refresh()
@@ -283,6 +295,13 @@ return <article className="eventCard" key={a.id||i}>
 return <>
 <header>
 <div className="bar">
+{page==='puzzle'?<>
+<div className="brand"><img src={s.logo||'/rsy-logo.jpg'} alt=""/><span className="brandTitle">{brand}</span></div>
+<div className="headerActions">
+<button type="button" className="language" onClick={()=>{const next=!te;setTe(next);try{localStorage.setItem('lang',next?'te':'en')}catch{}}}>{t('తెలుగు','English')}</button>
+<a className="btn btnGold btnSm" href="#home">{t('Exit game','బయటకు')}</a>
+</div>
+</>:<>
 <a className="brand" href="#home">
 <img src={s.logo||'/rsy-logo.jpg'} alt=""/>
 <span className="brandTitle">{brand}</span>
@@ -294,6 +313,7 @@ return <>
 <a className={'adminBtn'+(page==='admin'?' active':'')} href="#admin">{t('Admin','నిర్వాహకులు')}</a>
 <button type="button" aria-label="Menu" className="menu" onClick={()=>toggle(!menu)}>{menu?'×':'☰'}</button>
 </div>
+</>}
 </div>
 </header>
 
@@ -522,7 +542,7 @@ return <div key={i} className="donorRow">
 </>}
 
 {page==='puzzle'&&(puzzleVisible&&(data||err)
-  ?<PicturePuzzle photos={all('puzzle')} t={t} tr={tr} onHidden={()=>setPuzzleVisible(false)}/>
+  ?<PicturePuzzle session={puzzleSession} photos={all('puzzle')} t={t} tr={tr} onHidden={()=>setPuzzleVisible(false)}/>
   :<p className="emptyBox" role="status">{puzzleVisible===false?t('The admin has paused the puzzle. Your completed levels are saved.','నిర్వాహకులు ఆటను ఆపారు. పూర్తి చేసిన స్థాయులు భద్రంగా ఉన్నాయి.'):t('Connecting to Picture Puzzle…','చిత్ర పజిల్ తెరుస్తున్నాం…')}</p>)}
 {page==='poster'&&<>
 <div className="sectionHead pageHead">

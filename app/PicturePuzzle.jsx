@@ -1,13 +1,19 @@
 import {useEffect,useState,useRef} from 'react'
 
 import {campaignState,rounds,shuffle,solved,swap,totalTime} from '../lib/puzzle.js'
+import '@fontsource-variable/fredoka'
 import './puzzle.css'
 const playerKey='rsy-memory-player'
 
-export default function PicturePuzzle({photos,t,tr,onHidden}){
+export default function PicturePuzzle({photos,t,tr,onHidden,session}){
   const [player,setPlayer]=useState(null)
   const [saved,setSaved]=useState(true)
   const [removed,setRemoved]=useState(false)
+  useEffect(()=>{
+    if(!player)return
+    session.current=true
+    return ()=>{session.current=false}
+  },[player,session])
   useEffect(()=>{
     try{setPlayer(localStorage.getItem(playerKey)||'')}catch{setPlayer('')}
   },[])
@@ -258,8 +264,20 @@ function Ranking({t,version,player}){
     <table>
       <thead><tr><th>#</th><th>{t('Player','ఆటగాడు')}</th><th>{t('Levels','స్థాయులు')}</th><th>{t('Total time','మొత్తం సమయం')}</th></tr></thead>
       <tbody>{scores.map((row,i)=><tr key={row.player} aria-current={i===mine}>
-        <td><span>{i+1}</span></td><td>{row.player}</td><td>{row.levels}</td><td>{totalTime(row.ms)}</td>
+        <td>{i<5?<RankBadge key={i} place={i+1}/>:i+1}</td><td>{row.player}</td><td>{row.levels}</td><td>{totalTime(row.ms)}</td>
       </tr>)}</tbody>
     </table>
   </div>
+}
+
+function RankBadge({place}){
+  return <span className="rankBadge" data-place={place} style={{'--delay':(place-1)*110+'ms'}}>
+    <svg viewBox="0 0 48 54" aria-hidden="true">
+      <path fill="var(--rim)" d="M11 29 5 51l10-4 6 7 4-22 4 22 6-7 9 4-7-22Z"/>
+      <path fill="var(--gem)" stroke="var(--rim)" strokeWidth="2" d="m24 2 6 4 7 1 3 7 5 5-2 7v7l-7 4-4 6-8-1-8 1-4-6-7-4v-7l-2-7 5-5 3-7 7-1Z"/>
+      <circle cx="24" cy="23" r="15" fill="var(--rim)" stroke="#fff8d7" strokeWidth="1.5"/>
+      <path fill="#fff" opacity=".22" d="M10 22A14 14 0 0 1 36 16L12 29Z"/>
+    </svg>
+    <b>{place}</b>
+  </span>
 }
