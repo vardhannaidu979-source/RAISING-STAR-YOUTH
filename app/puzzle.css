@@ -32,6 +32,10 @@
 .dailyWinner strong{display:block;color:white;margin-top:6px}
 .rankLine{border-top:1px solid #efdfbf;padding-top:9px;flex-wrap:nowrap}
 .rankLine b{color:#126457}
+.rankRule{font-size:13px;margin:8px 0}
+.overallRow{display:grid;grid-template-columns:minmax(0,1fr) 3.5em 7em;text-align:right;font-size:14px;gap:4px;font-variant-numeric:tabular-nums}
+.overallRow>:first-child{text-align:left;overflow-wrap:anywhere}
+.rankHeader{position:sticky;top:0;padding:6px 0;background:#fffaf0;font-weight:700}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:9px;height:15px;animation:puzzleFall 1.7s ease-in forwards}
 @keyframes puzzleFall{to{top:110%;transform:rotate(640deg) translateX(20px)}}

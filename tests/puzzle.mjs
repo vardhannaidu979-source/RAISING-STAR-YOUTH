@@ -55,8 +55,8 @@ const url='http://localhost/api/puzzle?id=3-g0'
 const post=body=>POST(new Request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}))
 let now=Date.parse('2026-12-30T18:29:30Z')
 Date.now=()=>now
-async function play(player,ms){
-  const body={player,id:'3-g0'}
+async function play(player,ms,id='3-g0'){
+  const body={player,id}
   const {tiles,token}=await (await post(body)).json()
   const result={...body,ms,token,moves:solve(tiles)}
   assert.equal((await post(result)).status,400)
@@ -88,9 +88,18 @@ assert.deepEqual(await (await GET(new Request(url))).json(),scores)
 await play('Second-ABCDEG',4000)
 const registered=await listPlayers()
 assert.deepEqual(registered.map(p=>p.count),[1,3])
+const overall=async()=> (await GET(new Request('http://localhost/api/puzzle?id=overall'))).json()
+await play('Second-ABCDEG',11000,'3-g1')
+let board=await overall()
+assert.deepEqual(board.top,[{player:'Second-ABCDEG',levels:2,ms:15000},{player:player.player,levels:1,ms:3000}])
+await play(player.player,8000,'3-g1')
+board=await overall()
+assert.deepEqual(board.top[0],{player:player.player,levels:2,ms:11000})
+assert.deepEqual(board.daily,{player:'Second-ABCDEG',levels:2,ms:15000})
 await assert.rejects(deletePlayer('../'))
 await deletePlayer('Second-ABCDEG')
-assert.deepEqual(await listPlayers(),[{player:player.player,count:1}])
+assert.deepEqual(await listPlayers(),[{player:player.player,count:2,levels:2,ms:11000}])
+assert.deepEqual((await overall()).top,[board.top[0]])
 assert.equal((await post({...player,player:'Second-ABCDEG'})).status,410)
 assert.equal((await post(player)).status,200)
 const remaining=await (await GET(new Request(url))).json()

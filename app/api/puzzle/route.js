@@ -1,7 +1,7 @@
 import {createHmac,randomUUID} from 'node:crypto'
 import {shuffle,verifyMoves} from '../../../lib/puzzle.js'
 import {puzzleSettings} from '../../../lib/messages.js'
-import {validPlayer,playerRemoved,recordPlayer} from '../../../lib/puzzlePlayers.js'
+import {validPlayer,playerRemoved,recordPlayer,overallScores} from '../../../lib/puzzlePlayers.js'
 
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 const unavailable=()=>reply({error:'Rankings unavailable'},503)
@@ -59,6 +59,7 @@ export async function GET(request){
     const settings=await puzzleSettings()
     if(params.get('visibility')==='1')return reply(settings)
     if(!settings.enabled)return hidden()
+    if(id==='overall')return reply(await overallScores(day()))
   }catch{return unavailable()}
   if(!valid(id))return invalid()
   const best=new Map()

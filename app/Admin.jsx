@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react'
 import {upload} from '../lib/db'
 import {contentKind} from '../lib/gameCards'
+import {totalTime} from '../lib/puzzle'
 import MemberCrop from './MemberCrop'
 import GalleryCrop from './GalleryCrop'
 import {authErrorMessage,firebaseReady,getAdminToken,sendAdminPasswordReset,signInAdmin,signOutAdmin,verifyAdminEmail} from '../lib/firebase'
@@ -294,8 +295,8 @@ setPlayers(await api(token,'listPuzzlePlayers'))
 })}>{players?'Refresh players':'View players'}</button>
 </div>
 {players?.length===0&&<p>No online rounds started yet.</p>}
-{players?.map(({player,count})=><div className="adminRow" key={player}>
-<div style={{flex:1,overflowWrap:'anywhere'}}><strong>{player}</strong><div>{count} saved scores</div></div>
+{players?.map(({player,count,levels,ms})=><div className="adminRow" key={player}>
+<div style={{flex:1,overflowWrap:'anywhere'}}><strong>{player}</strong><div>{levels} levels · {totalTime(ms)} total · {count} saved scores</div></div>
 <button type="button" className="btnDanger btnSm" onClick={()=>{
 if(!window.confirm('Delete '+player+' and all their puzzle scores? This ID cannot play again. This cannot be undone.'))return
 run(async()=>{

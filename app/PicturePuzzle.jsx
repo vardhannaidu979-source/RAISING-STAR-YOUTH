@@ -1,6 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
 
-import {rounds,shuffle,solved,swap} from '../lib/puzzle.js'
+import {rounds,shuffle,solved,swap,totalTime} from '../lib/puzzle.js'
 import './puzzle.css'
 const playerKey='rsy-memory-player'
 
@@ -79,8 +79,7 @@ function Campaign({player,photos,t,tr,onHidden,onRemoved}){
   const current=levels.findIndex(p=>p.id===choice)
   const index=current>=0?current:Math.max(0,first)
   const level=levels[index]
-  const [rankId,setRankId]=useState(done.at(-1)||level.id)
-  const ranked=levels.find(p=>p.id===rankId)||level
+  const [rankId,setRankId]=useState('overall')
   const following=levels[index+1]
   const next=following&&(done.includes(following.id)||index+1===first)?following:levels[first]
   const [advance,setAdvance]=useState(false)
@@ -96,10 +95,8 @@ function Campaign({player,photos,t,tr,onHidden,onRemoved}){
   function selectRound(id){
     setAdvance(false)
     choose(id)
-    setRankId(id)
   }
   function complete(){
-    setRankId(level.id)
     setAdvance(index===first&&index<levels.length-1)
     choose(level.id)
     const updated=[...new Set([...done,level.id])]
@@ -123,10 +120,11 @@ function Campaign({player,photos,t,tr,onHidden,onRemoved}){
       </div>
       <aside className="puzzleRanks">
         <h3>🏆 {t('Leaderboard','ర్యాంకులు')}</h3>
-        <select aria-label={t('Leaderboard round','ర్యాంకుల రౌండ్')} value={ranked.id} onChange={e=>setRankId(e.target.value)}>
-          {levels.map((p,i)=><option key={p.id} value={p.id}>{t('Round','రౌండ్')} {i+1} · {p.size} × {p.size}</option>)}
+        <select aria-label={t('Leaderboard','ర్యాంకులు')} value={rankId} onChange={e=>setRankId(e.target.value)}>
+          <option value="overall">{t('Overall','మొత్తం')}</option>
+          {levels.map((p,i)=><option key={p.id} value={p.scoreId}>{t('Round','రౌండ్')} {i+1} · {p.size} × {p.size}</option>)}
         </select>
-        <Ranking key={ranked.scoreId} id={ranked.scoreId} {...{t,version,player}}/>
+        <Ranking key={rankId} id={rankId} {...{t,version,player}}/>
       </aside>
     </div>
   </>
@@ -245,6 +243,8 @@ function Board({level,player,t,tr,complete,refresh,next,cancelAdvance,onHidden,o
 }
 
 function Ranking({id,t,version,player}){
+  const overall=id==='overall'
+  const summary=row=>overall?row.levels+' '+t('levels','స్థాయులు')+' · '+totalTime(row.ms):format(row.ms)
   const [scores,setScores]=useState(null)
   const [retry,reload]=useState(0)
   useEffect(()=>{
@@ -259,13 +259,15 @@ function Ranking({id,t,version,player}){
   const mine=scores?.top?.findIndex(row=>row.player===player)??-1
   return <>
     {scores===null?'…':!scores?t('Rankings unavailable','ర్యాంకులు అందుబాటులో లేవు'):<>
-      <div className="dailyWinner">🥇 {t('Fastest today','ఈ రోజు విజేత')} · IST
-        <strong>{scores.daily?scores.daily.player+' · '+format(scores.daily.ms):t('Be the first today!','ఈ రోజు మొదటి విజేత కండి!')}</strong>
+      <div className="dailyWinner">🥇 {overall?t('Today’s leader','ఈ రోజు విజేత'):t('Fastest today','ఈ రోజు విజేత')} · IST
+        <strong>{scores.daily?scores.daily.player+' · '+summary(scores.daily):t('Be the first today!','ఈ రోజు మొదటి విజేత కండి!')}</strong>
       </div>
-      {mine>=0&&<strong>{t('Your rank','మీ ర్యాంకు')} #{mine+1} · {format(scores.top[mine].ms)}</strong>}
+      {overall&&<p className="rankRule">{t('Most levels completed wins. Ties go to the lowest total time. Only your best time per level counts.','ఎక్కువ స్థాయులు పూర్తి చేసిన వారికి మొదటి స్థానం. సమానమైతే తక్కువ మొత్తం సమయం గెలుస్తుంది. ప్రతి స్థాయిలో ఉత్తమ సమయమే లెక్క.')}</p>}
+      {mine>=0&&<strong>{t('Your rank','మీ ర్యాంకు')} #{mine+1} · {summary(scores.top[mine])}</strong>}
       {!scores.top.length&&<p>{t('Finish this round to post the first time.','ఈ రౌండ్ పూర్తి చేసి మొదటి స్కోరు నమోదు చేయండి.')}</p>}
       <div className="rankRows">
-        {scores.top.map((row,i)=><div className="rankLine" aria-current={i===mine} key={row.player}><span>{i+1}. {row.player}</span><b>{format(row.ms)}</b></div>)}
+        {overall&&<div className="overallRow rankHeader"><span>{t('Player','ఆటగాడు')}</span><span>{t('Levels','స్థాయులు')}</span><span>{t('Total time','మొత్తం సమయం')}</span></div>}
+        {scores.top.map((row,i)=><div className={overall?'rankLine overallRow':'rankLine'} aria-current={i===mine} key={row.player}><span>{i+1}. {row.player}</span>{overall&&<b>{row.levels}</b>}<b>{overall?totalTime(row.ms):format(row.ms)}</b></div>)}
       </div>
     </>}
     <button className="btnSoft btnSm" onClick={()=>reload(n=>n+1)}>↻ {t('Refresh scores','స్కోర్లు తాజాకరించండి')}</button>
