@@ -8,6 +8,7 @@ import {getGaneshFestival} from '../lib/festival'
 import {sample,demo,youtube} from '../lib/sample'
 
 const Poster=dynamic(()=>import('./Poster'))
+const MemoryMatch=dynamic(()=>import('./MemoryMatch'))
 const Admin=dynamic(()=>import('./Admin'))
 const MemberCard=dynamic(()=>import('./MemberCard'))
 
@@ -30,6 +31,7 @@ gallery:['Gallery','చిత్రాలు'],
 member:['Members','సభ్యులు'],
 donor:['Donors','దాతలు'],
 poster:['Poster Maker','పోస్టర్'],
+memory:['Memory Match','జ్ఞాపక ఆట'],
 usage:['Users','వినియోగదారులు'],
 contact:['Contact','సంప్రదించండి'],
 admin:['Admin','నిర్వాహకులు'],
@@ -487,6 +489,7 @@ return <div key={i} className="donorRow">
 </div>
 </>}
 
+{page==='memory'&&data&&<MemoryMatch photos={all('photo')} t={t} tr={tr}/>}
 {page==='poster'&&<>
 <div className="sectionHead pageHead">
 <div><h2 className="ornament">{t('Poster Maker','పోస్టర్ తయారీ')}</h2><p className="sectionSub">{t('Create a custom festival greeting for WhatsApp or Instagram','WhatsApp మరియు Instagram కోసం మీ స్వంత పోస్టర్')}</p></div>

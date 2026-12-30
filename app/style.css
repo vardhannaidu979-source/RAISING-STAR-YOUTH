@@ -1,4 +1,18 @@
 @import "tailwindcss";
+.memory{max-width:540px;margin:24px auto;text-align:center}
+.memory .sectionSub{margin:10px auto 20px}
+.memoryStats{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.memoryGrid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,2vw,12px)}
+.memoryGrid button{position:relative;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:14px;border:2px solid #e6b559;background:radial-gradient(#912841,#40091b);color:#ffdc87;box-shadow:0 4px 9px #470e1a26;opacity:1;padding:0}
+.memoryGrid button:enabled{cursor:pointer}
+.memoryGrid button:enabled:hover,.memoryGrid button:focus-visible{outline:3px solid #da8925;outline-offset:1px}
+.memoryGrid span{font-size:clamp(22px,6vw,38px);border:1px solid #ffd78485;border-radius:50%;width:1.6em;line-height:1.55}
+.memoryGrid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.memoryGrid img[hidden]{display:none}
+.memoryGrid .found{border-color:#16835f}
+.memoryGrid b{position:absolute;right:3px;bottom:3px;background:#086648;color:white;width:23px;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.memoryGrid img{animation:memoryFlip .18s ease-out}}
+@keyframes memoryFlip{from{transform:rotateY(85deg)}}
 .messageEditor{display:grid;gap:14px;max-width:640px;width:100%;margin:auto}
 .messageEditor textarea{resize:vertical}
 .pushInvite{text-align:center;margin:10px auto;font-size:14px}
@@ -86,7 +100,7 @@ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 :lang(te) .brandTitle{letter-spacing:0}
 nav{display:flex;align-items:center;gap:3px;flex-wrap:nowrap;margin-inline:auto}
 nav a{
-padding:7px 11px;border-radius:999px;font-size:13.5px;font-weight:650;
+padding:7px 6px;border-radius:999px;font-size:13.5px;font-weight:650;
 color:#fff3d8;text-decoration:none;white-space:nowrap;transition:.16s ease;
 }
 nav a:hover{background:rgba(255,214,122,.16);color:#ffdf8a}

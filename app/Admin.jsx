@@ -172,6 +172,7 @@ row[k]=Number.isFinite(parsed)&&parsed>=0?parsed:(rows.length+1)
 row[k]=String(v||'').trim()||null
 }
 }
+if(kind==='photo')row.style=f.has('memory')?'memory':(edit.style==='memory'?null:edit.style)
 const saved=await api(activeToken,'save',table,edit.id,row)
 if(kind==='member'&&saved?.id){
 const next=sortByOrder([...rows.filter(item=>item.id!==saved.id),saved])
@@ -299,6 +300,10 @@ The Home screen background photo, Poster Maker default Ganesh image, and Ganesh 
 </div>}
 
 <div className="adminFormGrid">
+{kind==='photo'&&<label className="checkLabel spanFull">
+<input name="memory" type="checkbox" defaultChecked={edit.style==='memory'}/>
+<span>Use in Memory Match. Select at least two different photos. If none are selected, all gallery photos are eligible.</span>
+</label>}
 {fields[kind].split(' ').map(k=>{
 const base=k.replace('_te','')
 const isTe=k.endsWith('_te')
@@ -364,6 +369,7 @@ v??(k==='color'?'#821628':'')
 {kind==='donor'&&'₹'+Number(a.amount||0).toLocaleString('en-IN')+(a.show_name||a.show_amount?' • Public':' • Hidden')}
 {kind==='event'&&a.starts&&new Date(a.starts).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' IST'}
 {(kind==='photo'||kind==='video')&&a.year}
+{kind==='photo'&&a.style==='memory'&&' · Memory Match'}
 {kind==='announcement'&&a.detail}
 {kind==='template'&&`${a.style||'arch'} • ${a.color||''}`}
 </div>
