@@ -496,6 +496,11 @@ display:grid;place-items:center;margin-bottom:8px;
 }
 .memberAvatar{position:relative;margin-inline:auto}
 .memberAvatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.galleryCrop{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.galleryCrop canvas{width:100%;height:clamp(160px,32vh,320px);object-fit:contain;background:#251b1b;border-radius:12px}
+.galleryEdges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.galleryEdges input[type=range]{width:100%;padding:0;accent-color:var(--wine)}
+.galleryCrop button{justify-self:center}
 .memberCrop{display:grid;gap:10px;justify-items:center;min-width:0}
 .memberCrop label{width:100%;min-width:0}
 .memberCrop canvas{width:min(100%,280px);height:auto;aspect-ratio:1;border-radius:50%;outline:3px solid var(--gold-line);touch-action:none;cursor:grab}
@@ -896,11 +901,13 @@ white-space:normal;text-wrap:balance;overflow:visible;text-overflow:clip;
 .heroYear{margin-top:4px;padding:2px 5px;font-size:8.5px;letter-spacing:.02em;border-width:1px}
 .statCard{padding:12px}
 .statValue{font-size:20px}
-.memberGrid{justify-content:center;gap:10px}
-.memberCard{flex:0 0 calc((100% - 10px)/2);min-width:0;padding:12px 8px 10px}
-.memberAvatar{width:76px;height:76px}
+.memberGrid{justify-content:center;gap:6px}
+.memberCard{flex:0 0 calc((100% - 18px)/4);min-width:0;padding:8px 3px;border-radius:12px}
+.memberAvatar{width:min(100%,54px);height:auto;aspect-ratio:1;margin-bottom:5px}
 .memberName,.memberRole{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.memberName{font-size:14.5px}
+.memberName{font-size:12px}
+.memberRole{font-size:11px;padding:2px 4px}
+.memberIdBtn{font-size:10px;padding:5px 2px;letter-spacing:0;max-width:100%;white-space:normal}
 .donorRow{gap:8px;padding:10px 2px}
 .donorAmt{font-size:16px}
 .adminRow{flex-wrap:wrap;gap:8px}

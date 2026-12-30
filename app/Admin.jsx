@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react'
 import {upload} from '../lib/db'
 import MemberCrop from './MemberCrop'
+import GalleryCrop from './GalleryCrop'
 import {authErrorMessage,firebaseReady,getAdminToken,sendAdminPasswordReset,signInAdmin,signOutAdmin,verifyAdminEmail} from '../lib/firebase'
 import {youtube} from '../lib/sample'
 
@@ -149,7 +150,7 @@ setToken('');setAdminEmail('');setDbLive(false);setRows([]);setEdit(null);setMsg
 
 async function save(form){
 const f=new FormData(form)
-const crop=form.querySelector('[data-member-crop]')
+const crop=form.querySelector('[data-member-crop],[data-gallery-crop]')
 const activeToken=await getAdminToken(token)
 const row=table==='content'?{kind}:{}
 if(kind==='video'&&!youtube(f.get('url')))throw Error('Enter a valid YouTube link.')
@@ -308,6 +309,7 @@ const full=type==='file'||type==='checkbox'||k==='url'||k==='address'||k==='addr
 const labelText=(fieldLabels[base]?fieldLabels[base](kind):base)+(isTe?' (Telugu)':'')+(required?' *':'')
 
 if(kind==='member'&&k==='image')return <MemberCrop key={k} current={v} label={labelText}/>
+if(kind==='photo'&&k==='image')return <GalleryCrop key={k} current={v} label={labelText}/>
 if(type==='checkbox'){
 return <label key={k} className={'checkLabel '+(full?'spanFull':'')}>
 <input type="checkbox" name={k} defaultChecked={!!v}/>
