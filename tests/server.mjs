@@ -71,6 +71,8 @@ process.env.SUPABASE_SERVICE_ROLE_KEY='test-service-key'
 const hide={action:'setPuzzleVisibility',row:{enabled:false}}
 assert.equal(await callApi(false,hide),401)
 lookupUser.email='visitor@example.com'
+assert.equal(await callApi(validToken,{action:'listPuzzlePlayers'}),403)
+assert.equal(await callApi(validToken,{action:'deletePuzzlePlayer',row:{player:'First-ABCDEF'}}),403)
 assert.equal(await callApi(validToken,hide),403)
 lookupUser.email='owner@example.com'
 assert.equal(await callApi(validToken,{...hide,row:{enabled:'false'}}),400)

@@ -91,6 +91,7 @@ const [msg,setMsg]=useState(null)
 const [busy,setBusy]=useState(false)
 const [countdown,setDaily]=useState(null)
 const [puzzleVisible,setPuzzleVisible]=useState(null)
+const [players,setPlayers]=useState(null)
 const table=kind==='donor'?'donors':kind==='settings'?'settings':'content'
 
 function notice(text,tone='ok'){setMsg({text,tone})}
@@ -114,6 +115,7 @@ setCounts(next)
 
 async function reload(activeToken=token){
 if(kind==='puzzle'){
+setPlayers(null)
 setPuzzleVisible(null)
 const {enabled}=await api(activeToken,'getPuzzleVisibility')
 setPuzzleVisible(enabled)
@@ -284,6 +286,26 @@ notice(result.enabled?'Picture Puzzle is now visible.':'Picture Puzzle is now hi
 </label>
 <small>Turning this off closes active games. Saved progress, pictures and scores are kept.</small>
 </div>}
+{kind==='puzzle'&&<section className="adminList">
+<div className="toolbar">
+<h3>Puzzle players {players&&'('+players.length+')'}</h3>
+<button type="button" className="btnSoft" onClick={()=>run(async()=>{
+setPlayers(await api(token,'listPuzzlePlayers'))
+})}>{players?'Refresh players':'View players'}</button>
+</div>
+{players?.length===0&&<p>No online rounds started yet.</p>}
+{players?.map(({player,count})=><div className="adminRow" key={player}>
+<div style={{flex:1,overflowWrap:'anywhere'}}><strong>{player}</strong><div>{count} saved scores</div></div>
+<button type="button" className="btnDanger btnSm" onClick={()=>{
+if(!window.confirm('Delete '+player+' and all their puzzle scores? This ID cannot play again. This cannot be undone.'))return
+run(async()=>{
+await api(token,'deletePuzzlePlayer',null,null,{player})
+setPlayers(list=>list.filter(p=>p.player!==player))
+notice('Removed '+player+' and their scores.')
+})
+}}>Delete player</button>
+</div>)}
+</section>}
 {kind==='messages'?<form className="messageEditor" onSubmit={e=>{
 e.preventDefault()
 const row=Object.fromEntries(new FormData(e.currentTarget))

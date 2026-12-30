@@ -1,12 +1,13 @@
 import {createHmac,randomUUID} from 'node:crypto'
 import {shuffle,verifyMoves} from '../../../lib/puzzle.js'
 import {puzzleSettings} from '../../../lib/messages.js'
+import {validPlayer,playerRemoved,recordPlayer} from '../../../lib/puzzlePlayers.js'
 
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 const unavailable=()=>reply({error:'Rankings unavailable'},503)
 const invalid=()=>reply({error:'Invalid round'},400)
 const hidden=()=>reply({error:'Puzzle hidden'},403)
-const valid=id=>typeof id==='string'&&/^[3-6]-(g[0-9]|[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/i.test(id)
+const valid=id=>typeof id==='string'&&/^[3-7]-(g[0-9]|[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/i.test(id)
 const sign=data=>createHmac('sha256',process.env.SUPABASE_SERVICE_ROLE_KEY).update('puzzle-v1:'+data).digest('hex')
 const day=()=>new Date(Date.now()+19800000).toISOString().slice(0,10)
 
@@ -26,9 +27,13 @@ async function storage(path,body){
 export async function POST(request){
   if(request.headers.get('content-type')!=='application/json'||Number(request.headers.get('content-length'))>65536)return invalid()
   const {id,player,token,moves,ms}=await request.json().catch(()=>null)||{}
-  if(!valid(id)||typeof player!=='string'||!/^.{1,20}-[A-Z0-9]{6,7}$/u.test(player))return invalid()
+  if(!valid(id)||!validPlayer(player))return invalid()
   if(!process.env.SUPABASE_SERVICE_ROLE_KEY)return unavailable()
-  try{if(!(await puzzleSettings()).enabled)return hidden()}catch{return unavailable()}
+  try{
+    if(!(await puzzleSettings()).enabled)return hidden()
+    if(await playerRemoved(player))return reply({error:'Playing ID removed'},410)
+    if(!token)await recordPlayer(player)
+  }catch{return unavailable()}
   if(!token){
     const tiles=shuffle(Number(id[0]))
     const payload=JSON.stringify({id,player,tiles,start:Date.now()+5000,nonce:randomUUID()})
@@ -66,11 +71,11 @@ export async function GET(request){
         const [time,date,moves,encoded]=row.name.split('_')
         const player=Buffer.from(encoded,'hex').toString()
         const score={player,ms:Number(time),moves:Number(moves)}
-        if(!best.has(player)&&best.size<10)best.set(player,score)
-        if(!daily&&date===today)daily=score
+        if(!best.has(player)||best.get(player).ms>score.ms)best.set(player,score)
+        if(date===today&&(!daily||daily.ms>score.ms))daily=score
       }
-      if(rows.length<1000||(daily&&best.size===10))break
+      if(rows.length<1000)break
     }
-    return reply({top:[...best.values()],daily})
+    return reply({top:[...best.values()].sort((a,b)=>a.ms-b.ms),daily})
   }catch{return unavailable()}
 }

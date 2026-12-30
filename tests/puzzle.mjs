@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {rounds,shuffle,solved,swap,verifyMoves} from '../lib/puzzle.js'
 import {GET,POST} from '../app/api/puzzle/route.js'
+import {listPlayers,deletePlayer} from '../lib/puzzlePlayers.js'
 
 function solve(tiles){
   const moves=[]
@@ -16,6 +17,11 @@ function solve(tiles){
 
 const levels=rounds([])
 assert.equal(new Set(levels.map(p=>p.id)).size,40)
+assert.equal(new Set(levels.map(p=>p.scoreId)).size,40)
+assert.deepEqual([0,4,5,14,15,24,25,34,35,39].map(i=>levels[i].size),[3,3,4,4,5,5,6,6,7,7])
+assert.equal(levels[5].id,'3-g5')
+assert.equal(levels[5].scoreId,'4-g5')
+assert.equal(rounds([{id:'a',image:'/extra.jpg'}])[5].size,4)
 for(const level of levels){
   assert(existsSync('public'+level.image))
   const tiles=shuffle(level.size)
@@ -27,12 +33,22 @@ for(const level of levels){
 assert.equal(rounds([{id:'a',image:'/extra.jpg'}]).length,44)
 process.env.SUPABASE_SERVICE_ROLE_KEY='test'
 process.env.NEXT_PUBLIC_SUPABASE_URL='https://example.invalid'
-const files=[]
+const files=new Set()
 let visibility=null
-global.fetch=async path=>{
+global.fetch=async (path,options)=>{
   if(path.endsWith('/config/puzzle.json'))return Response.json(visibility)
-  if(path.endsWith('/list/rsy-usage'))return Response.json(files.sort().map(name=>({name})))
-  files.push(path.split('/').pop())
+  if(path.endsWith('/list/rsy-usage')){
+    const {prefix,limit,offset}=JSON.parse(options.body)
+    const names=new Set([...files].filter(p=>p.startsWith(prefix)).map(p=>p.slice(prefix.length).split('/')[0]))
+    return Response.json([...names].sort().slice(offset,offset+limit).map(name=>({name})))
+  }
+  if(options.method==='DELETE'){
+    for(const file of JSON.parse(options.body).prefixes)files.delete(file)
+    return Response.json([])
+  }
+  const name=path.split('/rsy-usage/')[1]
+  if(options.method==='GET')return Response.json({}, {status:files.has(name)?200:404})
+  files.add(name)
   return Response.json({})
 }
 const url='http://localhost/api/puzzle?id=3-g0'
@@ -58,6 +74,7 @@ assert.equal(scores.daily.ms,6000)
 const settings=()=>GET(new Request('http://localhost/api/puzzle?visibility=1'))
 assert.equal((await (await settings()).json()).enabled,true)
 const player={player:'First-ABCDEF',id:'3-g0'}
+assert.equal((await (await post({...player,id:levels.at(-1).scoreId})).json()).tiles.length,49)
 const run=await (await post(player)).json()
 now+=8000
 visibility={enabled:false}
@@ -68,4 +85,15 @@ assert.equal((await GET(new Request(url))).status,403)
 visibility={enabled:true}
 assert.equal((await post(player)).status,200)
 assert.deepEqual(await (await GET(new Request(url))).json(),scores)
+await play('Second-ABCDEG',4000)
+const registered=await listPlayers()
+assert.deepEqual(registered.map(p=>p.count),[1,3])
+await assert.rejects(deletePlayer('../'))
+await deletePlayer('Second-ABCDEG')
+assert.deepEqual(await listPlayers(),[{player:player.player,count:1}])
+assert.equal((await post({...player,player:'Second-ABCDEG'})).status,410)
+assert.equal((await post(player)).status,200)
+const remaining=await (await GET(new Request(url))).json()
+assert.deepEqual(remaining.top,[scores.top[0]])
+assert.equal(remaining.daily,null)
 console.log('Puzzle rounds, move verification, rankings and IST rollover passed')
