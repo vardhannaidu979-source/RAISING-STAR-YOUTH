@@ -72,7 +72,6 @@ html:has(.puzzle){overscroll-behavior-x:contain}
   .rankBadge[data-place="1"] svg{animation:goldGlow 2.8s ease-in-out infinite}
   .puzzleLayout,.winPanel,.previewCount,.playerForm{animation:puzzleEnter .32s ease-out}
   .tileMark i:last-child{animation:puzzleSlide 2.8s ease-in-out infinite}
-  .pictureBoard>button{animation:dealTile .35s ease-out}
   .advanceBar{animation:nextLevel 5s linear forwards}
 }
 @keyframes medalEnter{from{opacity:0;transform:scale(.35) rotate(-28deg)}to{opacity:1;transform:none}}
@@ -80,7 +79,6 @@ html:has(.puzzle){overscroll-behavior-x:contain}
 @keyframes goldGlow{50%{filter:drop-shadow(0 0 4px #ffb322c9)}}
 @keyframes puzzleEnter{from{opacity:0;transform:translateY(10px) scale(.97)}}
 @keyframes puzzleSlide{0%,100%{transform:translate(40%,25%) rotate(18deg)}35%,70%{transform:none}}
-@keyframes dealTile{from{opacity:.3;scale:.65}}
 @keyframes nextLevel{to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.confetti,.advanceBar{display:none}.pictureBoard>button,.pictureBoard>button img,.levelTrack i{transition:none}}
 @media(max-width:760px){

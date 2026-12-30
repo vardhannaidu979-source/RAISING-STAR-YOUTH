@@ -140,6 +140,9 @@ function Board({number,advance,level,player,t,tr,complete,refresh,next,cancelAdv
   const game=useRef({})
   const dragging=useRef(null)
   const playing=phase==='play',won=phase==='won'
+  // Keep each piece mounted in a fixed order. Only its board position changes.
+  const positions=[]
+  tiles.forEach((tile,index)=>{positions[tile]=index})
   useEffect(()=>{
     if(phase!=='preview'&&!playing)return
     const timer=setInterval(()=>{
@@ -216,7 +219,7 @@ function Board({number,advance,level,player,t,tr,complete,refresh,next,cancelAdv
           {ready?t('Start round','రౌండ్ ప్రారంభించండి'):t('Loading…','లోడ్ అవుతోంది…')}
         </button>}
       </div>}
-      {playing&&!hint&&tiles.map((tile,i)=><button type="button" key={tile} style={{transform:'translate('+(i%size)*100+'%,'+Math.floor(i/size)*100+'%)'}}
+      {playing&&!hint&&positions.map((i,tile)=><button type="button" key={tile} style={{transform:'translate('+(i%size)*100+'%,'+Math.floor(i/size)*100+'%)'}}
         aria-label={t('Piece','ముక్క')+' '+(tile+1)} aria-pressed={pick===i}
         draggable onDragStart={()=>{dragging.current=i;select(i)}} onDragEnd={()=>{dragging.current=null}}
         onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(dragging.current!==null)move(dragging.current,i)}}
