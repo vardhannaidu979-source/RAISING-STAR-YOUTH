@@ -1,43 +1,75 @@
-.puzzle{max-width:930px;margin:22px auto;text-align:center}
-.puzzle .sectionSub{margin:10px auto 20px}
-.puzzleLayout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(265px,1fr);gap:24px;align-items:start}
-.roundPick,.puzzleTools,.puzzleActions,.rankLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;font-variant-numeric:tabular-nums}
-.roundPick select{width:auto;max-width:100%;border-radius:12px;padding:8px;color:#541326;background:#fff7e7;border:1px solid #deac57}
-.roundPick strong,.rankLine span,.dailyWinner{overflow-wrap:anywhere}
-.puzzleTools b{font-size:20px}
-.puzzleActions{justify-content:center;margin:16px auto}
-.puzzleActions strong{width:100%;font-size:21px}
-.pictureBoard{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:repeat(var(--size),1fr);grid-template-rows:repeat(var(--size),1fr);width:100%;aspect-ratio:1;background:#491324;border-radius:14px;border:4px solid #dba34f;box-shadow:0 8px 24px #48141b22}
+.puzzle{max-width:1000px;margin:20px auto;text-align:center;color:#451423}
+.puzzle .sectionSub{margin:6px auto 14px}
+.puzzle .playerLine{font-size:14px;margin-bottom:14px}
+.puzzle .playerLine button{font-size:12px;padding:6px 12px}
+.puzzleLayout{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(350px,1fr);gap:22px;align-items:start}
+.playPanel,.puzzleRanks{border:1px solid #deb873;border-radius:22px;overflow:hidden;box-shadow:0 10px 32px #4d1d1317}
+.playPanel{padding:clamp(12px,2vw,20px);color:#fff5d9;background:linear-gradient(145deg,#143f40,#072829)}
+.roundPick,.puzzleTools,.puzzleActions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.roundPick select{width:auto;max-width:100%;border-radius:10px;padding:7px 10px;color:#fff3cc;background:#194b49;border:1px solid #64918b;font-size:14px}
+.roundPick strong{color:#ffdc89;font-size:14px}
+.levelTrack{height:4px;background:#ffffff24;border-radius:4px;overflow:hidden;margin:12px 0}
+.levelTrack i{display:block;height:100%;background:#ffca5c;transition:width .4s ease}
+.puzzleTools{margin-bottom:14px;text-align:left}
+.puzzleTools small{display:block;letter-spacing:1px;font-size:11px;color:#bfdbd5;text-transform:uppercase}
+.puzzleTools b{font:700 21px/1.2 system-ui;font-variant-numeric:tabular-nums}
+.puzzleTools button,.puzzleActions button{padding:8px 13px;background:#ffffff12;color:#ffdf99;border-color:#ffdf995c}
+.puzzleActions{justify-content:center;margin-top:12px}
+.playPanel>small:not(:empty){display:block;margin-top:10px}
+.pictureBoard{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1;border-radius:15px;border:2px solid #e9be65;background:#092527}
 .pictureBoard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;max-width:none}
 .pictureBoard img[hidden]{display:none}
-.puzzleCover{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;padding:12px;color:#fff4df;background:radial-gradient(circle at 50% 30%,#265f55,#072e31)}
-.puzzleCover span{font:bold clamp(30px,7vw,64px)/1.4 Georgia;width:1.4em;color:#ffe197;border:2px solid;border-radius:20%;transform:rotate(-8deg)}
-.puzzleCover strong{font-size:20px}
-.pictureBoard>button{display:block;position:relative;overflow:hidden;border:1px solid #ffe2a9;padding:0;margin:0;border-radius:0;min-width:0;min-height:0;box-shadow:none;transform:none;touch-action:manipulation}
-.pictureBoard button:hover{filter:brightness(1.1)}
-.pictureBoard button[aria-pressed=true],.pictureBoard button:focus-visible{outline:4px solid #ffec4b;outline-offset:-5px;z-index:1;filter:brightness(1.22)}
-.previewCount{position:absolute;bottom:10px;right:10px;background:#37121bdf;color:white;border-radius:50%;font:bold 24px/48px system-ui;width:48px}
-.puzzleRanks{padding:20px;text-align:left;background:#fffaf0;color:#541326;border:1px solid #deb873;border-radius:20px}
-.puzzleRanks h3{font-size:20px;font-weight:800}
-.puzzleRanks select{margin-top:8px;max-width:100%;color:#541326;background:white;border:1px solid #deb873;padding:6px;border-radius:8px}
-.rankRows{max-height:280px;overflow:auto;margin-bottom:8px}
-.rankLine[aria-current=true]{background:#ffedb6;font-weight:700}
-@media(max-width:760px){
-  .puzzleRanks{grid-row:1;padding:12px}
-  .puzzleRanks h3{display:inline-block;margin-right:12px;font-size:17px}
-  .puzzleRanks .dailyWinner{margin:8px 0;padding:8px 12px}
-  .rankRows{max-height:130px}
-}
-.dailyWinner{background:linear-gradient(135deg,#103e40,#126457);border-radius:14px;padding:16px;margin:14px 0;color:#ffdc8b}
-.dailyWinner strong{display:block;color:white;margin-top:6px}
-.rankLine{border-top:1px solid #efdfbf;padding-top:9px;flex-wrap:nowrap}
-.rankLine b{color:#126457}
-.rankRule{font-size:13px;margin:8px 0}
-.overallRow{display:grid;grid-template-columns:minmax(0,1fr) 3.5em 7em;text-align:right;font-size:14px;gap:4px;font-variant-numeric:tabular-nums}
-.overallRow>:first-child{text-align:left;overflow-wrap:anywhere}
-.rankHeader{position:sticky;top:0;padding:6px 0;background:#fffaf0;font-weight:700}
+.puzzleCover{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:clamp(8px,2vw,16px);padding:10px;background:radial-gradient(circle,#fff2 1px,transparent 1.5px) 0 0/22px 22px,radial-gradient(ellipse at 50% 30%,#25746a,#082c2d 82%)}
+.puzzleCover strong{font-size:clamp(18px,3vw,25px)}
+.puzzleCover p{font-size:14px;color:#e1f1eb}
+.puzzleCover button{padding:13px 36px;border-radius:40px;font-size:16px}
+.tileMark{width:22%;aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:5%;transform:rotate(-8deg);filter:drop-shadow(0 5px 6px #0003)}
+.tileMark i{background:linear-gradient(135deg,#fff0bf,#e5a03c);border-radius:20%}
+.tileMark i:nth-child(even){background:#92d6c8}
+.tileMark i:nth-child(5){background:#fff7d8}
+.pictureBoard>button{position:absolute;top:0;left:0;display:block;width:calc(100% / var(--size));height:calc(100% / var(--size));overflow:hidden;border:1px solid #ffefc7;padding:0;margin:0;border-radius:0;box-shadow:none;touch-action:manipulation;transition:transform .23s cubic-bezier(.22,.75,.25,1),filter .15s}
+.pictureBoard>button[aria-pressed=true],.pictureBoard>button:focus-visible{outline:4px solid #ffdf49;outline-offset:-5px;z-index:1;filter:brightness(1.2)}
+.previewCount{position:absolute;bottom:12px;right:12px;background:#092527ed;color:#ffe39e;border-radius:50%;font:bold 24px/48px system-ui;width:50px;border:1px solid #ffd57a}
+.winPanel{position:absolute;inset:auto 4% 4%;display:grid;gap:8px;justify-items:center;padding:16px 8px 20px;background:#092c2ef2;border:1px solid #f7d17d;border-radius:16px;overflow:hidden}
+.winPanel strong{font-size:clamp(18px,3vw,24px);color:#ffe4a0}
+.winPanel div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.advanceBar{position:absolute;bottom:0;left:0;height:4px;width:100%;background:#ffca5c;transform-origin:left}
+.puzzleRanks{text-align:left;background:#fffaf0;min-width:0}
+.puzzleRanks h3{font-size:20px;font-weight:800;padding:16px 18px;background:linear-gradient(105deg,#541326,#81223c);color:#ffe6a5}
+.noScores,.puzzleRanks>p{padding:20px}
+.rankRows{max-height:460px;overflow:auto}
+.rankRows table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums;color:#461a26}
+.rankRows th,.rankRows td{padding:13px 7px;text-align:left;border-bottom:1px solid #eddebf}
+.rankRows th{position:sticky;top:0;background:#f9eacb;color:#683448;font-size:12px}
+.rankRows :is(th,td):nth-child(2){overflow-wrap:anywhere}
+.rankRows :is(th,td):is(:first-child,:nth-child(3)){text-align:center}
+.rankRows :is(th,td):last-child{text-align:right;padding-right:14px;white-space:nowrap}
+.rankRows td:last-child{color:#11584f;font-weight:700}
+.rankRows td span{display:inline-block;min-width:25px;line-height:25px;border-radius:50%;font-weight:700}
+.rankRows tr:first-child td span{background:#ffda7a}
+.rankRows tr:nth-child(2) td span{background:#dce4e8}
+.rankRows tr:nth-child(3) td span{background:#efbf98}
+.rankRows tr[aria-current=true]{background:#dff4ec;box-shadow:inset 3px 0 #19836b;font-weight:700}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:9px;height:15px;animation:puzzleFall 1.7s ease-in forwards}
 @keyframes puzzleFall{to{top:110%;transform:rotate(640deg) translateX(20px)}}
-@media(prefers-reduced-motion:reduce){.confetti{display:none}}
-@media(max-width:760px){.puzzleLayout{grid-template-columns:minmax(0,1fr);max-width:520px;margin:auto}.puzzleTools button{padding:8px 12px}}
+@media(prefers-reduced-motion:no-preference){
+  .puzzleLayout,.winPanel,.previewCount,.playerForm{animation:puzzleEnter .32s ease-out}
+  .tileMark i:last-child{animation:puzzleSlide 2.8s ease-in-out infinite}
+  .pictureBoard>button{animation:dealTile .35s ease-out}
+  .advanceBar{animation:nextLevel 5s linear forwards}
+}
+@keyframes puzzleEnter{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes puzzleSlide{0%,100%{transform:translate(40%,25%) rotate(18deg)}35%,70%{transform:none}}
+@keyframes dealTile{from{opacity:.3;scale:.65}}
+@keyframes nextLevel{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.confetti,.advanceBar{display:none}.pictureBoard>button,.levelTrack i{transition:none}}
+@media(max-width:760px){
+  .puzzleLayout{grid-template-columns:minmax(0,1fr);max-width:520px;margin:auto;gap:15px}
+  .puzzleRanks h3{padding:12px 14px;font-size:18px}
+  .rankRows{max-height:310px}
+  .rankRows td,.rankRows th{padding:10px 5px;font-size:12px}
+  .roundPick select{font-size:13px;padding:6px}
+  .puzzleTools b{font-size:18px}
+  .puzzleTools{margin-bottom:10px}
+}

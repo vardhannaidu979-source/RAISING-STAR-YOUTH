@@ -1,6 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
 
-import {rounds,shuffle,solved,swap,totalTime} from '../lib/puzzle.js'
+import {campaignState,rounds,shuffle,solved,swap,totalTime} from '../lib/puzzle.js'
 import './puzzle.css'
 const playerKey='rsy-memory-player'
 
@@ -75,13 +75,7 @@ function Campaign({player,photos,t,tr,onHidden,onRemoved}){
   const [choice,choose]=useState(null)
   const [temporary,setTemporary]=useState(false)
   const [version,refresh]=useState(0)
-  const first=levels.findIndex(p=>!done.includes(p.id))
-  const current=levels.findIndex(p=>p.id===choice)
-  const index=current>=0?current:Math.max(0,first)
-  const level=levels[index]
-  const [rankId,setRankId]=useState('overall')
-  const following=levels[index+1]
-  const next=following&&(done.includes(following.id)||index+1===first)?following:levels[first]
+  const {first,index,level,next}=campaignState(levels,done,choice)
   const [advance,setAdvance]=useState(false)
   const nextId=next?.id
   useEffect(()=>{
@@ -106,31 +100,28 @@ function Campaign({player,photos,t,tr,onHidden,onRemoved}){
   return <>
     {temporary&&<p>{t('Progress could not be saved.','పురోగతి సేవ్ కాలేదు.')}</p>}
     <div className="puzzleLayout">
-      <div>
+      <div className="playPanel">
         <label className="roundPick">
           <select aria-label={t('Round','రౌండ్')} value={level.id} onChange={e=>selectRound(e.target.value)}>
             {levels.map((p,i)=><option key={p.id} value={p.id} disabled={i!==first&&!done.includes(p.id)}>
               {done.includes(p.id)?'✓ ':i===first?'':'🔒 '}{t('Round','రౌండ్')} {i+1} / {levels.length} · {p.size} × {p.size}
             </option>)}
           </select>
-          <strong>{tr(level,'title')}</strong>
+          <strong>{t('Level','స్థాయి')} {index+1} / {levels.length}</strong>
         </label>
-        <Board key={level.id} {...{level,player,t,tr,complete,onHidden,onRemoved}} refresh={()=>refresh(v=>v+1)}
+        <div className="levelTrack" aria-hidden="true"><i style={{width:100*levels.filter(p=>done.includes(p.id)).length/levels.length+'%'}}/></div>
+        <Board number={index+1} advance={advance} key={level.id} {...{level,player,t,tr,complete,onHidden,onRemoved}} refresh={()=>refresh(v=>v+1)}
           cancelAdvance={()=>setAdvance(false)} next={next&&next.id!==level.id?()=>selectRound(next.id):null}/>
       </div>
       <aside className="puzzleRanks">
         <h3>🏆 {t('Leaderboard','ర్యాంకులు')}</h3>
-        <select aria-label={t('Leaderboard','ర్యాంకులు')} value={rankId} onChange={e=>setRankId(e.target.value)}>
-          <option value="overall">{t('Overall','మొత్తం')}</option>
-          {levels.map((p,i)=><option key={p.id} value={p.scoreId}>{t('Round','రౌండ్')} {i+1} · {p.size} × {p.size}</option>)}
-        </select>
-        <Ranking key={rankId} id={rankId} {...{t,version,player}}/>
+        <Ranking {...{t,version,player}}/>
       </aside>
     </div>
   </>
 }
 
-function Board({level,player,t,tr,complete,refresh,next,cancelAdvance,onHidden,onRemoved}){
+function Board({number,advance,level,player,t,tr,complete,refresh,next,cancelAdvance,onHidden,onRemoved}){
   const {image,size,scoreId:id}=level
   const [phase,setPhase]=useState('idle')
   const [ready,setReady]=useState(false)
@@ -204,21 +195,22 @@ function Board({level,player,t,tr,complete,refresh,next,cancelAdvance,onHidden,o
   }
   return <>
     <div className="puzzleTools">
-      <b>⏱ {format(Math.max(0,clock))}</b>
-      <span>{game.current.moves?.length||0} {t('moves','ప్రయత్నాలు')}</span>
+      <div><small>{t('Time','సమయం')}</small><b>{format(Math.max(0,clock))}</b></div>
+      <div><small>{t('Moves','ప్రయత్నాలు')}</small><b>{game.current.moves?.length||0}</b></div>
       <button className="btnSoft" disabled={!playing||hint} onClick={()=>{select(null);showHint(true)}}>💡 {t('Hint','సూచన')}</button>
     </div>
-    <div className="pictureBoard" style={{'--size':size}}>
+    <div className="pictureBoard" data-phase={phase} style={{'--size':size}}>
       <img hidden={phase!=='preview'&&!won&&!hint} src={image} alt={tr(level,'title')} onLoad={()=>setReady(true)} onError={()=>setFailed(true)}/>
       {(phase==='idle'||phase==='loading')&&<div className="puzzleCover">
-        <span aria-hidden="true">?</span>
+        <div className="tileMark" aria-hidden="true">{Array.from({length:9},(_,i)=><i key={i}/>)}</div>
         <strong>{size} × {size} · {size*size} {t('pieces','ముక్కలు')}</strong>
         <p>{t('You’ll have 5 seconds to study the picture.','చిత్రాన్ని చూడటానికి 5 సెకన్లు ఉంటాయి.')}</p>
+        {phase==='loading'&&<span role="status">{t('Preparing…','సిద్ధమవుతోంది…')}</span>}
         {phase==='idle'&&!failed&&<button className="btnGold" disabled={!ready} onClick={start}>
           {ready?t('Start round','రౌండ్ ప్రారంభించండి'):t('Loading…','లోడ్ అవుతోంది…')}
         </button>}
       </div>}
-      {playing&&!hint&&tiles.map((tile,i)=><button type="button" key={i}
+      {playing&&!hint&&tiles.map((tile,i)=><button type="button" key={tile} style={{transform:'translate('+(i%size)*100+'%,'+Math.floor(i/size)*100+'%)'}}
         aria-label={t('Piece','ముక్క')+' '+(tile+1)} aria-pressed={pick===i}
         draggable onDragStart={()=>{dragging.current=i;select(i)}} onDragEnd={()=>{dragging.current=null}}
         onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(dragging.current!==null)move(dragging.current,i)}}
@@ -226,50 +218,48 @@ function Board({level,player,t,tr,complete,refresh,next,cancelAdvance,onHidden,o
         <img src={image} alt="" draggable={false} style={{width:size*100+'%',height:size*100+'%',
           left:-(tile%size)*100+'%',top:-Math.floor(tile/size)*100+'%'}}/>
       </button>)}
-      {phase==='preview'&&<span className="previewCount">{Math.max(1,Math.ceil(-clock/1000))}</span>}
+      {phase==='preview'&&<span key={Math.ceil(-clock/1000)} className="previewCount">{Math.max(1,Math.ceil(-clock/1000))}</span>}
+      {won&&<div className="winPanel" role="status">
+        <strong>{next?t('Level '+number+' complete!','స్థాయి '+number+' పూర్తి!'):t('All levels complete!','అన్ని స్థాయులు పూర్తి!')}</strong>
+        <span>{totalTime(clock)} · {game.current.moves.length} {t('moves','ప్రయత్నాలు')}</span>
+        <div><button className="btnSoft" onClick={start}>{t('Replay','మళ్లీ ఆడండి')}</button>
+        {next&&<button className="btnGold" onClick={next}>{t('Next level','తదుపరి స్థాయి')} →</button>}</div>
+        {advance&&<i className="advanceBar"/>}
+      </div>}
       {won&&<div className="confetti" aria-hidden="true">{Array.from({length:48},(_,i)=>
         <i key={i} style={{left:(i*37%100)+'%',background:'hsl('+i*61+' 95% 60%)',animationDelay:(i%11)*.09+'s'}}/>)}</div>}
     </div>
-    {failed?<p role="alert">{t('Image unavailable. Reload to retry.','చిత్రం అందుబాటులో లేదు.')}</p>:phase!=='idle'&&
+    {failed?<p role="alert">{t('Image unavailable. Reload to retry.','చిత్రం అందుబాటులో లేదు.')}</p>:playing&&
       <div className="puzzleActions">
-        {won&&<strong role="status">{next?t('Round complete!','రౌండ్ పూర్తి!'):t('All rounds complete!','అన్ని రౌండ్లు పూర్తి!')}</strong>}
-        {won&&next&&<button className="btnGold" onClick={next}>{t('Next round','తదుపరి రౌండ్')} →</button>}
-        {phase==='loading'||phase==='preview'?<span>{phase==='loading'?t('Preparing…','సిద్ధమవుతోంది…'):t('Remember the picture','చిత్రాన్ని గుర్తుంచుకోండి')}</span>:
-          <button className="btnSoft" disabled={!ready} onClick={start}>
-            {won?t('Replay','మళ్లీ ఆడండి'):t('Restart','మళ్లీ మొదలు')}</button>}
+        <button className="btnSoft" disabled={!ready} onClick={start}>{t('Restart','మళ్లీ మొదలు')}</button>
       </div>}
     <small role="status">{{offline:t('Unranked game. Score not saved.','స్కోరు సేవ్ కాలేదు.'),saving:t('Saving time…','సేవ్ అవుతోంది…'),saved:t('Time saved','సమయం సేవ్ అయింది')}[status]}</small>
   </>
 }
 
-function Ranking({id,t,version,player}){
-  const overall=id==='overall'
-  const summary=row=>overall?row.levels+' '+t('levels','స్థాయులు')+' · '+totalTime(row.ms):format(row.ms)
+function Ranking({t,version,player}){
   const [scores,setScores]=useState(null)
   const [retry,reload]=useState(0)
   useEffect(()=>{
     let active=true
     function load(){
-      api('?id='+encodeURIComponent(id)).then(data=>{if(active)setScores(data)}).catch(()=>{if(active)setScores(false)})
+      api('?id=overall').then(data=>{if(active)setScores(data.top)})
+        .catch(()=>{if(active)setScores(old=>old||false)})
     }
     load()
     const interval=setInterval(load,60000)
     return ()=>{active=false;clearInterval(interval)}
-  },[id,version,retry])
-  const mine=scores?.top?.findIndex(row=>row.player===player)??-1
-  return <>
-    {scores===null?'…':!scores?t('Rankings unavailable','ర్యాంకులు అందుబాటులో లేవు'):<>
-      <div className="dailyWinner">🥇 {overall?t('Today’s leader','ఈ రోజు విజేత'):t('Fastest today','ఈ రోజు విజేత')} · IST
-        <strong>{scores.daily?scores.daily.player+' · '+summary(scores.daily):t('Be the first today!','ఈ రోజు మొదటి విజేత కండి!')}</strong>
-      </div>
-      {overall&&<p className="rankRule">{t('Most levels completed wins. Ties go to the lowest total time. Only your best time per level counts.','ఎక్కువ స్థాయులు పూర్తి చేసిన వారికి మొదటి స్థానం. సమానమైతే తక్కువ మొత్తం సమయం గెలుస్తుంది. ప్రతి స్థాయిలో ఉత్తమ సమయమే లెక్క.')}</p>}
-      {mine>=0&&<strong>{t('Your rank','మీ ర్యాంకు')} #{mine+1} · {summary(scores.top[mine])}</strong>}
-      {!scores.top.length&&<p>{t('Finish this round to post the first time.','ఈ రౌండ్ పూర్తి చేసి మొదటి స్కోరు నమోదు చేయండి.')}</p>}
-      <div className="rankRows">
-        {overall&&<div className="overallRow rankHeader"><span>{t('Player','ఆటగాడు')}</span><span>{t('Levels','స్థాయులు')}</span><span>{t('Total time','మొత్తం సమయం')}</span></div>}
-        {scores.top.map((row,i)=><div className={overall?'rankLine overallRow':'rankLine'} aria-current={i===mine} key={row.player}><span>{i+1}. {row.player}</span>{overall&&<b>{row.levels}</b>}<b>{overall?totalTime(row.ms):format(row.ms)}</b></div>)}
-      </div>
-    </>}
-    <button className="btnSoft btnSm" onClick={()=>reload(n=>n+1)}>↻ {t('Refresh scores','స్కోర్లు తాజాకరించండి')}</button>
-  </>
+  },[version,retry])
+  if(scores===null)return <p role="status">…</p>
+  if(!scores)return <button className="btnSoft" onClick={()=>reload(n=>n+1)}>{t('Retry loading scores','మళ్లీ ప్రయత్నించండి')}</button>
+  if(!scores.length)return <p className="noScores">{t('Finish a level to set the first time.','మొదటి స్థాయి పూర్తి చేసి స్కోరు నమోదు చేయండి.')}</p>
+  const mine=scores.findIndex(row=>row.player===player)
+  return <div className="rankRows">
+    <table>
+      <thead><tr><th>#</th><th>{t('Player','ఆటగాడు')}</th><th>{t('Levels','స్థాయులు')}</th><th>{t('Total time','మొత్తం సమయం')}</th></tr></thead>
+      <tbody>{scores.map((row,i)=><tr key={row.player} aria-current={i===mine}>
+        <td><span>{i+1}</span></td><td>{row.player}</td><td>{row.levels}</td><td>{totalTime(row.ms)}</td>
+      </tr>)}</tbody>
+    </table>
+  </div>
 }

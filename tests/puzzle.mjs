@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {rounds,shuffle,solved,swap,verifyMoves} from '../lib/puzzle.js'
+import {campaignState,readVisibility,rounds,shuffle,solved,swap,totalTime,verifyMoves} from '../lib/puzzle.js'
 import {GET,POST} from '../app/api/puzzle/route.js'
 import {listPlayers,deletePlayer} from '../lib/puzzlePlayers.js'
 
@@ -16,6 +16,22 @@ function solve(tiles){
 }
 
 const levels=rounds([])
+assert.equal(await readVisibility(Response.json({enabled:false})),false)
+assert.equal(await readVisibility(Response.json({enabled:true})),true)
+assert.equal(await readVisibility(Response.json({error:'Unavailable'},{status:503})),null)
+assert.equal(await readVisibility(new Response('invalid')),null)
+assert.equal(await readVisibility(Response.json({})),null)
+assert.equal(totalTime(62345),'01:02.345')
+assert.equal(totalTime(3661002),'1:01:01.002')
+const done=[]
+for(const [index,level] of levels.entries()){
+  assert.equal(campaignState(levels,done,null).level,level)
+  done.push(level.id)
+  const win=campaignState(levels,done,level.id)
+  assert.equal(win.level,level)
+  assert.equal(win.next,levels[index+1])
+  if(win.next)assert.equal(campaignState(levels,done,win.next.id).index,index+1)
+}
 assert.equal(new Set(levels.map(p=>p.id)).size,40)
 assert.equal(new Set(levels.map(p=>p.scoreId)).size,40)
 assert.deepEqual([0,4,5,14,15,24,25,34,35,39].map(i=>levels[i].size),[3,3,4,4,5,5,6,6,7,7])

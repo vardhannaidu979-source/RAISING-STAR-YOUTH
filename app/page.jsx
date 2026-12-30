@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import AppMessages from './AppMessages'
 import {live,list} from '../lib/db'
 import {contentKind} from '../lib/gameCards'
+import {readVisibility} from '../lib/puzzle'
 import handwriting from '../public/rsy-caption.png'
 import {getGaneshFestival} from '../lib/festival'
 import {sample,demo,youtube} from '../lib/sample'
@@ -109,9 +110,11 @@ useEffect(()=>{
     pending=true
     try{
       const response=await fetch('/api/puzzle?visibility=1',{cache:'no-store',signal:AbortSignal.timeout(10000)})
-      const enabled=response.ok&&(await response.json()).enabled===true
-      if(active)setPuzzleVisible(enabled)
-    }catch{if(active)setPuzzleVisible(false)}
+      const enabled=await readVisibility(response)
+      if(active&&enabled!==null)setPuzzleVisible(enabled)
+    }catch{
+      // A timeout cannot tell us whether the admin disabled the game.
+    }
     finally{pending=false}
   }
   check()
@@ -123,9 +126,6 @@ useEffect(()=>{
     document.removeEventListener('visibilitychange',check)
   }
 },[page])
-useEffect(()=>{
-  if(page==='puzzle'&&puzzleVisible===false)location.replace('#home')
-},[page,puzzleVisible])
 const [menu,toggle]=useState(false)
 const [usage,setUsage]=useState(null)
 const registration=useRef(null)
@@ -521,7 +521,9 @@ return <div key={i} className="donorRow">
 </div>
 </>}
 
-{page==='puzzle'&&puzzleVisible&&(data||err)&&<PicturePuzzle photos={all('puzzle')} t={t} tr={tr} onHidden={()=>setPuzzleVisible(false)}/>}
+{page==='puzzle'&&(puzzleVisible&&(data||err)
+  ?<PicturePuzzle photos={all('puzzle')} t={t} tr={tr} onHidden={()=>setPuzzleVisible(false)}/>
+  :<p className="emptyBox" role="status">{puzzleVisible===false?t('The admin has paused the puzzle. Your completed levels are saved.','నిర్వాహకులు ఆటను ఆపారు. పూర్తి చేసిన స్థాయులు భద్రంగా ఉన్నాయి.'):t('Connecting to Picture Puzzle…','చిత్ర పజిల్ తెరుస్తున్నాం…')}</p>)}
 {page==='poster'&&<>
 <div className="sectionHead pageHead">
 <div><h2 className="ornament">{t('Poster Maker','పోస్టర్ తయారీ')}</h2><p className="sectionSub">{t('Create a custom festival greeting for WhatsApp or Instagram','WhatsApp మరియు Instagram కోసం మీ స్వంత పోస్టర్')}</p></div>
