@@ -77,7 +77,9 @@ try{
     Date.now=()=>Date.parse(instant+'+05:30')
     for(const [headers,allowed] of [[{},member],[{Authorization:'Bearer '+validToken},admin]]){
       const poster=key=>GET(new Request('https://example.com/api?newYear='+key,{headers}))
-      assert.equal((await (await poster('status')).json()).allowed,allowed)
+      const status=await (await poster('status')).json()
+      assert.equal(status.allowed,allowed)
+      assert.equal(status.publicOpen,member)
       for(const key of ['gold','fire'])assert.equal((await poster(key)).status,allowed?200:403)
     }
   }

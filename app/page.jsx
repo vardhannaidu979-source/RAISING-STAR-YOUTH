@@ -103,10 +103,10 @@ return <div className="clock">{vals.map((v,i)=><div className="clockBox" key={i}
 export default function Home(){
 const [te,setTe]=useState(false)
 const [page,go]=useState('home')
-const newYear=useNewYear(page!=='admin')
+const {allowed:newYear,publicOpen}=useNewYear(page!=='admin')
 const [greetingDismissed,dismissGreeting]=useState(false)
 const greetingDialog=useRef(null)
-const showGreeting=newYear&&!greetingDismissed&&!['poster','new-year','admin'].includes(page)
+const showGreeting=publicOpen&&!greetingDismissed&&!['poster','new-year','admin'].includes(page)
 useEffect(()=>{
   if(showGreeting)greetingDialog.current?.showModal()
 },[showGreeting])

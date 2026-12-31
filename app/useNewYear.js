@@ -12,10 +12,10 @@ export async function newYearRequest(design){
 }
 
 export function useNewYear(enabled){
-  const [available,setAvailable]=useState(null)
+  const [status,setStatus]=useState(null)
   useEffect(()=>{
     if(!enabled){
-      setAvailable(null)
+      setStatus(null)
       return
     }
     let timer,version=0
@@ -23,16 +23,16 @@ export function useNewYear(enabled){
       clearTimeout(timer)
       const id=++version
       try{
-        const {allowed,refreshIn}=await (await newYearRequest('status')).json()
+        const {allowed,publicOpen,refreshIn}=await (await newYearRequest('status')).json()
         if(id!==version)return
-        setAvailable(allowed)
+        setStatus({allowed,publicOpen})
         if(refreshIn!==null)timer=setTimeout(()=>{
-          if(allowed&&refreshIn<=2147483647)setAvailable(false)
+          if(publicOpen&&refreshIn<=2147483647)setStatus({allowed:false,publicOpen:false})
           check()
         },Math.min(refreshIn,2147483647))
       }catch{
         if(id!==version)return
-        setAvailable(false)
+        setStatus({allowed:false,publicOpen:false})
         timer=setTimeout(check,30000)
       }
     }
@@ -40,5 +40,5 @@ export function useNewYear(enabled){
     window.addEventListener('focus',check)
     return ()=>{version++;clearTimeout(timer);window.removeEventListener('focus',check)}
   },[enabled])
-  return available
+  return status??{allowed:null,publicOpen:false}
 }

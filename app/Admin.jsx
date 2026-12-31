@@ -82,7 +82,7 @@ return data
 
 export default function Admin({refresh,onPuzzleVisibility}){
 const [token,setToken]=useState('')
-const newYear=useNewYear(Boolean(token))
+const {allowed:newYear}=useNewYear(Boolean(token))
 const [adminEmail,setAdminEmail]=useState('')
 const [dbLive,setDbLive]=useState(false)
 const [mode,setMode]=useState('login')

@@ -708,7 +708,7 @@ display:grid;place-items:center;border:1px solid var(--gold-line);
   box-shadow:0 22px 70px #16000699;
 }
 .newYearGreeting::backdrop{background:#170009bf}
-.newYearGreeting img{border-radius:50%;object-fit:cover;border:2px solid #ffcf71}
+.newYearGreeting img{display:block;margin-inline:auto;border-radius:50%;object-fit:cover;border:2px solid #ffcf71}
 .newYearGreeting h2{margin:14px 0 0;color:#fff2d7;font-size:25px}
 .newYearGreeting strong{font:700 64px/1.1 Georgia,serif;color:#ffd374}
 .newYearGreeting p{margin:12px 0 20px;color:#fff2d7;line-height:1.55}

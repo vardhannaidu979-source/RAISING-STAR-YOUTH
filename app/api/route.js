@@ -100,7 +100,8 @@ export async function GET(req){
 const design=new URL(req.url).searchParams.get('newYear')
 if(!['status','gold','fire'].includes(design))return reply({},404)
 const now=Date.now()
-let allowed=now>=launch&&now<end
+const publicOpen=now>=launch&&now<end
+let allowed=publicOpen
 const auth=req.headers.get('authorization')
 if(now>=preview&&now<launch&&auth?.startsWith('Bearer ')){
 try{allowed=Boolean((await verifyFirebaseAdmin(auth.slice(7))).user)}
@@ -108,7 +109,7 @@ catch{return reply({},503)}
 }
 if(design==='status'){
 const next=[preview,launch,end].find(time=>time>now)
-return reply({allowed,refreshIn:next?next-now:null})
+return reply({allowed,publicOpen,refreshIn:next?next-now:null})
 }
 if(!allowed)return reply({},403)
 const bytes=await readFile(path.join(process.cwd(),'artwork',design==='gold'?'gold.png':'fire.png'))
