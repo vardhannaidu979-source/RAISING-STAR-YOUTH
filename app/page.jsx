@@ -6,6 +6,7 @@ import {live,list} from '../lib/db'
 import {contentKind} from '../lib/gameCards'
 import {readVisibility} from '../lib/puzzle'
 import handwriting from '../public/rsy-caption.png'
+import {useNewYear} from './useNewYear'
 import {getGaneshFestival} from '../lib/festival'
 import {sample,demo,youtube} from '../lib/sample'
 
@@ -101,6 +102,13 @@ return <div className="clock">{vals.map((v,i)=><div className="clockBox" key={i}
 export default function Home(){
 const [te,setTe]=useState(false)
 const [page,go]=useState('home')
+const newYear=useNewYear(page)
+const [greetingDismissed,dismissGreeting]=useState(false)
+const greetingDialog=useRef(null)
+const showGreeting=newYear&&!greetingDismissed&&page!=='poster'&&page!=='admin'
+useEffect(()=>{
+  if(showGreeting)greetingDialog.current?.showModal()
+},[showGreeting])
 const puzzleSession=useRef(false)
 const [puzzleVisible,setPuzzleVisible]=useState(live?null:true)
 useEffect(()=>{
@@ -293,6 +301,15 @@ return <article className="eventCard" key={a.id||i}>
 }
 
 return <>
+{showGreeting&&<dialog ref={greetingDialog} className="newYearGreeting" aria-labelledby="newYearTitle"
+  onClose={()=>dismissGreeting(true)}>
+  <img src={s.logo||'/rsy-logo.jpg'} width="86" height="86" alt="Raising Star Youth"/>
+  <h2 id="newYearTitle">{t('Happy New Year!','నూతన సంవత్సర శుభాకాంక్షలు!')}</h2>
+  <strong>2027</strong>
+  <p>{t('Choose one of two New Year posters, add your name and photo, and share it with friends.','రెండు నూతన సంవత్సర పోస్టర్లలో ఒకటి ఎంచుకుని, మీ పేరు, ఫోటో జోడించి స్నేహితులతో పంచుకోండి.')}</p>
+  <a className="btn btnGold" href="#poster" onClick={()=>dismissGreeting(true)}>{t('Create my poster','నా పోస్టర్ తయారు చేయండి')}</a>
+  <button className="btnGhost" type="button" onClick={()=>dismissGreeting(true)}>{t('Maybe later','తర్వాత')}</button>
+</dialog>}
 <header>
 <div className="bar">
 {page==='puzzle'?<>
@@ -423,7 +440,7 @@ return <>
 
 <section className="posterBanner">
 <div>
-<h3>{t('Make your Ganesh Chaturthi poster','మీ వినాయక చవితి పోస్టర్ తయారు చేయండి')}</h3>
+<h3>{newYear?t('Make your New Year 2027 poster','మీ నూతన సంవత్సర 2027 పోస్టర్ తయారు చేయండి'):t('Make your Ganesh Chaturthi poster','మీ వినాయక చవితి పోస్టర్ తయారు చేయండి')}</h3>
 <p>{t('Add your name and optional photo — download or share straight to WhatsApp status.','మీ పేరు మరియు ఫోటోతో WhatsApp స్టేటస్ కోసం డౌన్‌లోడ్ లేదా షేర్ చేయండి.')}</p>
 </div>
 <a className="btn" href="#poster">✧ {t('Open Poster Maker','పోస్టర్ తయారీ')}</a>
@@ -548,7 +565,7 @@ return <div key={i} className="donorRow">
 <div className="sectionHead pageHead">
 <div><h2 className="ornament">{t('Poster Maker','పోస్టర్ తయారీ')}</h2><p className="sectionSub">{t('Create a custom festival greeting for WhatsApp or Instagram','WhatsApp మరియు Instagram కోసం మీ స్వంత పోస్టర్')}</p></div>
 </div>
-<Poster {...{s,t,tr,items}}/>
+<Poster {...{s,t,tr,items,newYear}}/>
 </>}
 
 {page==='usage'&&<section className="userTotals" aria-live="polite">

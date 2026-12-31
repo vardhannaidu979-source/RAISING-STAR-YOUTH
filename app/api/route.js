@@ -1,4 +1,6 @@
 import {randomUUID} from 'node:crypto'
+import {readFile} from 'node:fs/promises'
+import path from 'node:path'
 import {deletePlayer,listPlayers} from '../../lib/puzzlePlayers.js'
 import {latest,publish,countdownSettings,setCountdown,puzzleSettings,setPuzzleVisibility} from '../../lib/messages.js'
 
@@ -88,6 +90,29 @@ const page=await sbCall('/rest/v1/'+table+'?select=*&order='+(table==='content'?
 rows.push(...page)
 if(page.length<500)return rows
 }
+}
+
+const preview=Date.parse('2026-12-31T00:00:00+05:30')
+const launch=Date.parse('2027-01-01T00:00:00+05:30')
+const end=Date.parse('2027-01-02T00:00:00+05:30')
+
+export async function GET(req){
+const design=new URL(req.url).searchParams.get('newYear')
+if(!['status','gold','fire'].includes(design))return reply({},404)
+const now=Date.now()
+let allowed=now>=launch&&now<end
+const auth=req.headers.get('authorization')
+if(now>=preview&&now<launch&&auth?.startsWith('Bearer ')){
+try{allowed=Boolean((await verifyFirebaseAdmin(auth.slice(7))).user)}
+catch{return reply({},503)}
+}
+if(design==='status'){
+const next=[preview,launch,end].find(time=>time>now)
+return reply({allowed,refreshIn:next?next-now:null})
+}
+if(!allowed)return reply({},403)
+const bytes=await readFile(path.join(process.cwd(),'artwork',design==='gold'?'gold.png':'fire.png'))
+return new Response(bytes,{headers:{'Content-Type':'image/png','Cache-Control':'private, no-store'}})
 }
 
 export async function POST(req){

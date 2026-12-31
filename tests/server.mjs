@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {POST} from '../app/api/route.js'
+import {GET,POST} from '../app/api/route.js'
 import {GET as messages,POST as subscribe} from '../app/api/messages/route.js'
 import {countdownMessage,runCountdown} from '../lib/messages.js'
 
@@ -63,6 +63,25 @@ assert.equal(await callApi(validToken,{action:'check'}),403)
 // 5. Approved email check succeeds even without Supabase -> 200
 lookupUser={email:'owner@example.com',disabled:false}
 assert.equal(await callApi(validToken,{action:'check'}),200)
+
+const realNow=Date.now
+try{
+  for(const [instant,member,admin] of [
+    ['2026-12-30T23:59:59',false,false],
+    ['2026-12-31T00:00:00',false,true],
+    ['2026-12-31T23:59:59',false,true],
+    ['2027-01-01T00:00:00',true,true],
+    ['2027-01-01T23:59:59',true,true],
+    ['2027-01-02T00:00:00',false,false]
+  ]){
+    Date.now=()=>Date.parse(instant+'+05:30')
+    for(const [headers,allowed] of [[{},member],[{Authorization:'Bearer '+validToken},admin]]){
+      const poster=key=>GET(new Request('https://example.com/api?newYear='+key,{headers}))
+      assert.equal((await (await poster('status')).json()).allowed,allowed)
+      for(const key of ['gold','fire'])assert.equal((await poster(key)).status,allowed?200:403)
+    }
+  }
+}finally{Date.now=realNow}
 // 6. Data operation without Supabase configured -> 400
 assert.equal(await callApi(validToken,{action:'list',table:'donors'}),400)
 // 7. With Supabase configured: invalid table -> 400, valid settings save -> 200

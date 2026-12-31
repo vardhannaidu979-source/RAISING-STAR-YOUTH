@@ -700,6 +700,21 @@ display:grid;place-items:center;border:1px solid var(--gold-line);
 .contactLabel{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .contactValue{font-size:16px;font-weight:650;color:var(--wine);text-decoration:none}
 
+.newYearGreeting{
+  margin:auto;width:min(390px,92vw);max-height:90dvh;overflow:auto;
+  padding:28px 24px 22px;border:2px solid #efbd62;border-radius:24px;
+  text-align:center;color:#fff2d7;
+  background:radial-gradient(ellipse at top,#952311,#460515 65%,#270410);
+  box-shadow:0 22px 70px #16000699;
+}
+.newYearGreeting::backdrop{background:#170009bf}
+.newYearGreeting img{border-radius:50%;object-fit:cover;border:2px solid #ffcf71}
+.newYearGreeting h2{margin:14px 0 0;color:#fff2d7;font-size:25px}
+.newYearGreeting strong{font:700 64px/1.1 Georgia,serif;color:#ffd374}
+.newYearGreeting p{margin:12px 0 20px;color:#fff2d7;line-height:1.55}
+.newYearGreeting :is(a,button){width:100%;min-height:46px}
+.newYearGreeting button{margin-top:10px}
+
 /* Poster Maker */
 .posterGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:20px;align-items:start}
 .posterStep{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid rgba(212,146,31,.18)}
