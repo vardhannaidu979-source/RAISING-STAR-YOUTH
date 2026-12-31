@@ -281,8 +281,20 @@ day:d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit'}),
 }
 }
 const mapUrl=a=>a?.url?.startsWith('https://')?a.url:'https://maps.google.com/?q='+encodeURIComponent(a?.detail||s.address||'Jaggayyapeta')
-const link=k=><a key={k} className={page===k?'active':''} href={'#'+k} onClick={()=>toggle(false)}>{t(...pages[k])}</a>
 const empty=<div className="emptyBox">{t('Updates coming soon.','వివరాలు త్వరలో.')}</div>
+const albumSection=<section>
+<div className="sectionHead">
+<div><h2 className="ornament">{t('Photo Albums','ఫోటో ఆల్బమ్‌లు')}</h2>
+<p className="sectionSub">{t('Choose an album to view or download photos in Google Drive.','Google Driveలో ఫోటోలు చూడటానికి లేదా డౌన్‌లోడ్ చేయడానికి ఆల్బమ్‌ను ఎంచుకోండి.')}</p></div>
+<span className="countBadge">{albums.length}</span>
+</div>
+{!albums.length?empty:<div className="albumGrid">{albums.map(a=>
+<a className="albumLink" key={a.id} href={a.url} target="_blank" rel="noopener noreferrer">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v1H2zm0 6h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>
+<strong>{tr(a,'title')}</strong><span aria-hidden="true">↗</span>
+</a>)}</div>}
+</section>
+const link=k=><a key={k} className={page===k?'active':''} href={'#'+k} onClick={()=>toggle(false)}>{t(...pages[k])}</a>
 
 function renderEventCard(a,i){
 const md=monthDay(a.starts)
@@ -407,8 +419,8 @@ return <>
 </a>
 <a className="statCard" href="#gallery">
 <span className="statLabel">{t('Gallery','చిత్రాలు')}</span>
-<span className="statValue">{gallery.length}</span>
-<span className="statHint">{t('Photos & videos','ఫోటోలు & వీడియోలు')} →</span>
+<span className="statValue">{gallery.length+albums.length}</span>
+<span className="statHint">{t('Albums, photos & videos','ఆల్బమ్‌లు, ఫోటోలు & వీడియోలు')} →</span>
 </a>
 <a className="statCard" href="#donor">
 <span className="statLabel">{t('Public Donations','దాతల సహకారం')}</span>
@@ -416,6 +428,8 @@ return <>
 <span className="statHint">{donors.length} {t('supporters','దాతలు')} →</span>
 </a>
 </div>
+
+{albums.length>0&&albumSection}
 
 <div className="sectionHead">
 <div>
@@ -459,22 +473,11 @@ return <>
 {!events.length?empty:<div className="eventList">{events.map(renderEventCard)}</div>}
 </>}
 
-{page==='album'&&<>
-<div className="sectionHead pageHead">
-<div><h2 className="ornament">{t('Photo Albums','ఫోటో ఆల్బమ్‌లు')}</h2>
-<p className="sectionSub">{t('Choose an album to view or download photos in Google Drive.','Google Driveలో ఫోటోలు చూడటానికి లేదా డౌన్‌లోడ్ చేయడానికి ఆల్బమ్‌ను ఎంచుకోండి.')}</p></div>
-<span className="countBadge">{albums.length}</span>
-</div>
-{!albums.length?empty:<div className="albumGrid">{albums.map(a=>
-<a className="albumLink" key={a.id} href={a.url} target="_blank" rel="noopener noreferrer">
-<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v1H2zm0 6h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>
-<strong>{tr(a,'title')}</strong><span aria-hidden="true">↗</span>
-</a>)}</div>}
-</>}
+{(page==='album'||(page==='gallery'&&albums.length>0))&&albumSection}
 
-{page==='gallery'&&<>
+{page==='gallery'&&(gallery.length>0||!albums.length)&&<>
 <div className="sectionHead pageHead">
-<div><h2 className="ornament">{t(...pages.gallery)}</h2><p className="sectionSub">{t('Tap any photo to view full screen','పెద్దగా చూడటానికి ఫోటోపై క్లిక్ చేయండి')}</p></div>
+<div><h2 className="ornament">{albums.length?t('Photos & Videos','ఫోటోలు & వీడియోలు'):t(...pages.gallery)}</h2><p className="sectionSub">{t('Tap any photo to view full screen','పెద్దగా చూడటానికి ఫోటోపై క్లిక్ చేయండి')}</p></div>
 <span className="countBadge">{filteredGallery.length}</span>
 </div>
 <div className="toolbar">
