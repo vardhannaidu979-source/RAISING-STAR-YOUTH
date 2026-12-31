@@ -42,7 +42,7 @@ useEffect(()=>{
 let active=true;setReady(false);fail('')
 if(!design)background.current=null
 else if(background.current?.design!==design)background.current={design,image:loadDesign(design)}
-Promise.all([design?null:load(s.logo||'/rsy-logo.jpg'),design?background.current.image:load(art||theme.image||'/ganesh.webp'),document.fonts.load('700 60px "Noto Sans Telugu"','తెలుగు'),document.fonts.load(design?'700 80px "Cinzel"':'400 80px "Metal Mania"','ABC')]).then(([logo,god])=>{
+Promise.all([design?load('/rsy-caption.png'):load(s.logo||'/rsy-logo.jpg'),design?background.current.image:load(art||theme.image||'/ganesh.webp'),document.fonts.load('700 60px "Noto Sans Telugu"','తెలుగు'),document.fonts.load(design?'700 80px "Cinzel"':'400 80px "Metal Mania"','ABC')]).then(([logo,god])=>{
 if(!active)return
 const c=canvas.current,h=design||tall?1920:1080;c.width=1080;c.height=h
 const g=c.getContext('2d'),gold='#ffce70'
@@ -95,7 +95,16 @@ const ruleY=nameY+(seg.length>25?94:76)
 g.fillStyle=gold
 for(const x of [320,562])g.fillRect(x,ruleY,198,2)
 line('✦',ruleY,26)
-line('మనల్ని ఎవడ్రా ఆపేది!',ruleY+64,52,'#ffda85',640,'700 {px}px "Noto Sans Telugu", sans-serif')
+// Tint the original handwritten caption without changing its strokes.
+const caption=document.createElement('canvas')
+caption.width=logo.naturalWidth
+caption.height=logo.naturalHeight
+const ink=caption.getContext('2d')
+ink.drawImage(logo,0,0)
+ink.globalCompositeOperation='source-in'
+ink.fillStyle='#ffda85'
+ink.fillRect(0,0,caption.width,caption.height)
+g.drawImage(caption,360,ruleY+10,360,360*caption.height/caption.width)
 }
 setReady(true)
 }).catch(e=>active&&fail(e.message))
