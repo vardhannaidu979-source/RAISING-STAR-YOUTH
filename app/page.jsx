@@ -425,8 +425,8 @@ return <>
 </a>
 <a className="statCard" href="#gallery">
 <span className="statLabel">{t('Gallery','చిత్రాలు')}</span>
-<span className="statValue">{gallery.length+albums.length}</span>
-<span className="statHint">{albums.length?t('Albums, photos & videos','ఆల్బమ్‌లు, ఫోటోలు & వీడియోలు'):t('Photos & videos','ఫోటోలు & వీడియోలు')} →</span>
+<span className="statValue">{gallery.length}</span>
+<span className="statHint">{t('Photos & videos','ఫోటోలు & వీడియోలు')} →</span>
 </a>
 <a className="statCard" href="#donor">
 <span className="statLabel">{t('Public Donations','దాతల సహకారం')}</span>
@@ -434,8 +434,6 @@ return <>
 <span className="statHint">{donors.length} {t('supporters','దాతలు')} →</span>
 </a>
 </div>
-
-{albums.length>0&&albumSection}
 
 <div className="sectionHead">
 <div>
@@ -480,11 +478,11 @@ return <>
 </>}
 
 {page==='album'&&albumsVisible===false&&<p className="emptyBox">{t('Albums are currently unavailable.','ప్రస్తుతం ఆల్బమ్‌లు అందుబాటులో లేవు.')} <a href="#gallery">{t(...pages.gallery)}</a></p>}
-{((page==='album'&&albumsVisible)||(page==='gallery'&&albums.length>0))&&albumSection}
+{page==='album'&&albumsVisible&&albumSection}
 
-{page==='gallery'&&(gallery.length>0||!albums.length)&&<>
+{page==='gallery'&&<>
 <div className="sectionHead pageHead">
-<div><h2 className="ornament">{albums.length?t('Photos & Videos','ఫోటోలు & వీడియోలు'):t(...pages.gallery)}</h2><p className="sectionSub">{t('Tap any photo to view full screen','పెద్దగా చూడటానికి ఫోటోపై క్లిక్ చేయండి')}</p></div>
+<div><h2 className="ornament">{t(...pages.gallery)}</h2><p className="sectionSub">{t('Tap any photo to view full screen','పెద్దగా చూడటానికి ఫోటోపై క్లిక్ చేయండి')}</p></div>
 <span className="countBadge">{filteredGallery.length}</span>
 </div>
 <div className="toolbar">

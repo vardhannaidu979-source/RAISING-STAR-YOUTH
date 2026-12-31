@@ -307,7 +307,7 @@ notice(result.enabled?'Drive albums are now visible.':'Drive albums are now hidd
 }}/>
 <strong>Show Drive albums to visitors · {albumsVisible?'Enabled':'Disabled'}</strong>
 </label>
-<small>Hides albums from Home, Gallery and the menu. Saved albums and Google Drive sharing permissions stay unchanged.</small>
+<small>Turn off to hide the Albums page and its menu link. Saved albums and Google Drive sharing permissions stay unchanged.</small>
 </div>}
 
 {kind==='puzzle'&&puzzleVisible!==null&&<div className="alert alertInfo">
