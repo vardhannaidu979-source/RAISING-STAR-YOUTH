@@ -117,8 +117,13 @@ assert.equal(await callApi(validToken,{...send,row:{title:'Title',body:'  '}}),4
 assert.equal(stored,undefined)
 assert.equal(await callApi(validToken,send),200)
 const first=stored.id
+assert.equal(await callApi(validToken,{...send,row:{...send.row,theme:'invalid'}}),400)
+send.row.theme='ocean'
+send.row.effect='rise'
 send.row.body='Edited message'
 assert.equal(await callApi(validToken,send),200)
+assert.equal(stored.marker,'🔵')
+assert.equal(stored.effect,'rise')
 assert.notEqual(stored.id,first)
 const url='https://mock.invalid/api/messages'
 assert.equal(await (await messages(new Request(url))).json(),null)

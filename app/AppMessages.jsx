@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useState} from 'react'
+import {MessageCard} from './MessageCard'
 
 async function registerDevice(registration,ask){
   let sub=await registration.pushManager.getSubscription()
@@ -18,6 +19,25 @@ async function registerDevice(registration,ask){
 
 export default function AppMessages({page,t}){
   const [status,setStatus]=useState('')
+  const [card,setCard]=useState(null)
+  useEffect(()=>{
+    const sw=navigator.serviceWorker
+    if(!sw)return
+    function receive(event){
+      if(event.data?.type==='member-card')setCard(event.data.card)
+    }
+    sw.addEventListener('message',receive)
+    async function readClick(){
+      const cache=await caches.open('rsy-clicked-message')
+      const response=await cache.match('/clicked-message')
+      if(!response)return
+      const {card,at}=await response.json()
+      if(Date.now()-at<120000)setCard(card)
+      await cache.delete('/clicked-message')
+    }
+    readClick().catch(()=>{})
+    return ()=>sw.removeEventListener('message',receive)
+  },[])
   useEffect(()=>{
     if(!matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches&&!navigator.standalone)return
     let stopped=false
@@ -40,6 +60,11 @@ export default function AppMessages({page,t}){
       setStatus('enabled')
     }catch{setStatus('error')}
   }
+  if(card)return <div className="memberToast" role="status">
+    <MessageCard key={card.id} message={card}>
+      <button type="button" className="btnGhost btnSm" onClick={()=>setCard(null)}>{t('Dismiss','మూసివేయి')}</button>
+    </MessageCard>
+  </div>
   if(page!=='home'||!status||status==='enabled')return null
   return <div className="pushInvite">
       {status==='blocked'?t('Allow notifications in phone settings to receive alerts.','ఫోన్ సెట్టింగ్స్‌లో నోటిఫికేషన్లను అనుమతించండి.'):

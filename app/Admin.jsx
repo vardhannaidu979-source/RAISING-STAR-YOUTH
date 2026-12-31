@@ -6,6 +6,7 @@ import {totalTime} from '../lib/puzzle'
 import MemberCrop from './MemberCrop'
 import GalleryCrop from './GalleryCrop'
 import {useNewYear} from './useNewYear'
+import {MessageFields} from './MessageCard'
 import {authErrorMessage,firebaseReady,getAdminToken,sendAdminPasswordReset,signInAdmin,signOutAdmin,verifyAdminEmail} from '../lib/firebase'
 import {youtube} from '../lib/sample'
 
@@ -342,8 +343,7 @@ Daily Vinayaka Chavithi countdown
 <h3>Manual message</h3>
 <p>Edit the latest message or write a new one. Only phones with notifications enabled will receive it.</p>
 {edit&&<>
-<label>Title<input name="title" required maxLength={80} defaultValue={edit.title||''}/></label>
-<label>Message<textarea name="body" required rows={5} maxLength={500} defaultValue={edit.body||''}/></label>
+<MessageFields edit={edit} setEdit={setEdit}/>
 <button type="submit" disabled={busy}>{busy?'Sending…':'Send to app users'}</button>
 </>}
 </form>:edit?<form key={kind+(edit.id||'new')+(edit.sort_order??'')} style={{display:'grid',gap:14}} onSubmit={e=>{e.preventDefault();run(()=>save(e.target))}}>
