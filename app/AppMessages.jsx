@@ -20,30 +20,52 @@ async function registerDevice(registration,ask){
 export default function AppMessages({page,t}){
   const [status,setStatus]=useState('')
   const [card,setCard]=useState(null)
+  const [play,setPlay]=useState(0)
   useEffect(()=>{
     const sw=navigator.serviceWorker
     if(!sw)return
+    let active=true
+    function show(message){
+      if(!active||document.hidden)return
+      setCard(message)
+      setPlay(n=>n+1)
+    }
     function receive(event){
-      if(event.data?.type==='member-card')setCard(event.data.card)
+      if(event.data?.type!=='member-card')return
+      show(event.data.card)
+      readPending(event.data.card.id).catch(()=>{})
     }
     sw.addEventListener('message',receive)
-    async function readClick(){
+    async function readPending(displayedId){
+      if(document.hidden)return
       const cache=await caches.open('rsy-clicked-message')
       const response=await cache.match('/clicked-message')
       if(!response)return
       const {card,at}=await response.json()
-      if(Date.now()-at<120000)setCard(card)
+      if(!active||document.hidden)return
+      if(displayedId&&displayedId!==card.id)return
+      if(!displayedId&&Date.now()-at<86400000)show(card)
       await cache.delete('/clicked-message')
     }
-    readClick().catch(()=>{})
-    return ()=>sw.removeEventListener('message',receive)
+    function resume(){
+      if(document.hidden)return
+      setPlay(n=>n+1)
+      readPending().catch(()=>{})
+    }
+    resume()
+    document.addEventListener('visibilitychange',resume)
+    return ()=>{
+      active=false
+      document.removeEventListener('visibilitychange',resume)
+      sw.removeEventListener('message',receive)
+    }
   },[])
   useEffect(()=>{
     if(!matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches&&!navigator.standalone)return
     let stopped=false
     const sw=navigator.serviceWorker
     if(sw&&'PushManager' in window&&'Notification' in window){
-      sw.register('/rsy-sw.js').then(()=>sw.ready).then(async reg=>{
+      sw.register('/rsy-sw.js',{updateViaCache:'none'}).then(()=>sw.ready).then(async reg=>{
         if(stopped)return
         if(Notification.permission==='denied')setStatus('blocked')
         else setStatus(await registerDevice(reg,false)?'enabled':'ready')
@@ -61,7 +83,8 @@ export default function AppMessages({page,t}){
     }catch{setStatus('error')}
   }
   if(card)return <div className="memberToast" role="status">
-    <MessageCard key={card.id} message={card}>
+    <MessageCard key={play} message={card}>
+      {card.effect!=='none'&&<button type="button" className="btnGhost btnSm" style={{marginRight:10}} onClick={()=>setPlay(n=>n+1)}>{t('Replay','మళ్లీ చూడండి')}</button>}
       <button type="button" className="btnGhost btnSm" onClick={()=>setCard(null)}>{t('Dismiss','మూసివేయి')}</button>
     </MessageCard>
   </div>

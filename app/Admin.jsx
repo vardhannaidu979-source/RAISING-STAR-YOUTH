@@ -92,6 +92,8 @@ const [rows,setRows]=useState([])
 const [counts,setCounts]=useState({})
 const [edit,setEdit]=useState(null)
 const [msg,setMsg]=useState(null)
+const [sendStatus,setSendStatus]=useState(null)
+useEffect(()=>{setSendStatus(null)},[kind,token])
 const [busy,setBusy]=useState(false)
 const [countdown,setDaily]=useState(null)
 const [puzzleVisible,setPuzzleVisible]=useState(null)
@@ -320,9 +322,16 @@ notice('Removed '+player+' and their scores.')
 e.preventDefault()
 const row=Object.fromEntries(new FormData(e.currentTarget))
 if(!window.confirm('Send this notification to subscribed phones?\n\n'+row.title+'\n'+row.body))return
+setSendStatus({tone:'Info',text:'Sending to subscribed phones…'})
 run(async()=>{
+try{
 const result=await api(token,'sendMessage',null,null,row)
-notice('Phone notifications accepted: '+result.accepted+'. Failed: '+result.failed+'. Expired: '+result.expired+'.',result.failed?'info':'ok')
+const {accepted,failed,expired}=result
+const summary=accepted?'Push service accepted '+accepted+' notification(s).':failed||expired?'Not sent to any phones.':'Not sent. No phones are subscribed.'
+setSendStatus({tone:!accepted?'Err':failed||expired?'Info':'Ok',text:summary+' Failed: '+failed+'. Expired: '+expired+'.',title:row.title})
+}catch(error){
+setSendStatus({tone:'Err',text:'Send not confirmed. '+error.message,title:row.title})
+}
 })
 }}>
 <h3>App messages</h3>
@@ -344,7 +353,13 @@ Daily Vinayaka Chavithi countdown
 <p>Edit the latest message or write a new one. Only phones with notifications enabled will receive it.</p>
 {edit&&<>
 <MessageFields edit={edit} setEdit={setEdit}/>
-<button type="submit" disabled={busy}>{busy?'Sending…':'Send to app users'}</button>
+<div role="status" aria-live="polite" aria-atomic="true">
+{sendStatus&&<div className={'alert alert'+sendStatus.tone} style={{display:'block',overflowWrap:'anywhere'}}>
+{sendStatus.title&&<strong style={{display:'block'}}>{sendStatus.title}</strong>}
+{sendStatus.text}
+</div>}
+</div>
+<button type="submit" disabled={busy}>{busy&&sendStatus&&!sendStatus.title?'Sending…':'Send to app users'}</button>
 </>}
 </form>:edit?<form key={kind+(edit.id||'new')+(edit.sort_order??'')} style={{display:'grid',gap:14}} onSubmit={e=>{e.preventDefault();run(()=>save(e.target))}}>
 <div className="toolbar" style={{marginBottom:0}}>
