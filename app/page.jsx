@@ -102,7 +102,7 @@ return <div className="clock">{vals.map((v,i)=><div className="clockBox" key={i}
 export default function Home(){
 const [te,setTe]=useState(false)
 const [page,go]=useState('home')
-const newYear=useNewYear(page)
+const newYear=useNewYear(page!=='admin')
 const [greetingDismissed,dismissGreeting]=useState(false)
 const greetingDialog=useRef(null)
 const showGreeting=newYear&&!greetingDismissed&&page!=='poster'&&page!=='admin'

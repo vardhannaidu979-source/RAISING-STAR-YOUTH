@@ -5,6 +5,7 @@ import {contentKind} from '../lib/gameCards'
 import {totalTime} from '../lib/puzzle'
 import MemberCrop from './MemberCrop'
 import GalleryCrop from './GalleryCrop'
+import {useNewYear} from './useNewYear'
 import {authErrorMessage,firebaseReady,getAdminToken,sendAdminPasswordReset,signInAdmin,signOutAdmin,verifyAdminEmail} from '../lib/firebase'
 import {youtube} from '../lib/sample'
 
@@ -81,6 +82,7 @@ return data
 
 export default function Admin({refresh,onPuzzleVisibility}){
 const [token,setToken]=useState('')
+const newYear=useNewYear(Boolean(token))
 const [adminEmail,setAdminEmail]=useState('')
 const [dbLive,setDbLive]=useState(false)
 const [mode,setMode]=useState('login')
@@ -259,6 +261,12 @@ return <section className="card adminShell">
 </div>
 <button type="button" className="btnSoft btnSm" onClick={logout}>Logout</button>
 </div>
+
+{newYear&&<div className="posterBanner">
+<div><h3>Happy New Year 2027</h3>
+<p>Preview Royal Gold and Red &amp; Black. Add a name and photo to download.</p></div>
+<a className="btn btnGold" href="#poster">Open New Year posters</a>
+</div>}
 
 {msg&&<div role="status" className={'alert '+(msg.tone==='err'?'alertErr':msg.tone==='info'?'alertInfo':'alertOk')}>{msg.text}</div>}
 

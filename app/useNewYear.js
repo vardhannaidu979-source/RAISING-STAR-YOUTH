@@ -11,10 +11,13 @@ export async function newYearRequest(design){
   return response
 }
 
-export function useNewYear(page){
+export function useNewYear(enabled){
   const [available,setAvailable]=useState(false)
   useEffect(()=>{
-    if(page==='admin')return
+    if(!enabled){
+      setAvailable(false)
+      return
+    }
     let timer,version=0
     async function check(){
       clearTimeout(timer)
@@ -36,6 +39,6 @@ export function useNewYear(page){
     check()
     window.addEventListener('focus',check)
     return ()=>{version++;clearTimeout(timer);window.removeEventListener('focus',check)}
-  },[page])
+  },[enabled])
   return available
 }
