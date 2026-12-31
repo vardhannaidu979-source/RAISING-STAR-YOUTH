@@ -101,18 +101,8 @@ const vals=[Math.floor(secs/86400),Math.floor(secs/3600)%24,Math.floor(secs/60)%
 return <div className="clock">{vals.map((v,i)=><div className="clockBox" key={i}><b>{String(v).padStart(2,'0')}</b><span>{labels[i]}</span></div>)}</div>
 }
 
-export default function Home(){
-const [te,setTe]=useState(false)
-const [page,go]=useState('home')
-const {allowed:newYear,publicOpen}=useNewYear(page!=='admin')
-const [greetingDismissed,dismissGreeting]=useState(false)
-const greetingDialog=useRef(null)
-const showGreeting=publicOpen&&!greetingDismissed&&!['poster','new-year','admin'].includes(page)
-useEffect(()=>{
-  if(showGreeting)greetingDialog.current?.showModal()
-},[showGreeting])
-const puzzleSession=useRef(false)
-const [puzzleVisible,setPuzzleVisible]=useState(live?null:true)
+function useSectionVisibility(page,url){
+const [visible,setVisible]=useState(live?null:true)
 useEffect(()=>{
   if(!live||page==='admin')return
   let active=true,pending=false
@@ -120,11 +110,11 @@ useEffect(()=>{
     if(document.hidden||pending)return
     pending=true
     try{
-      const response=await fetch('/api/puzzle?visibility=1',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+      const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)})
       const enabled=await readVisibility(response)
-      if(active&&enabled!==null)setPuzzleVisible(enabled)
+      if(active&&enabled!==null)setVisible(enabled)
     }catch{
-      // A timeout cannot tell us whether the admin disabled the game.
+      // A timeout cannot tell us whether the admin hid the section.
     }
     finally{pending=false}
   }
@@ -136,7 +126,23 @@ useEffect(()=>{
     clearInterval(timer)
     document.removeEventListener('visibilitychange',check)
   }
-},[page])
+},[page,url])
+return [visible,setVisible]
+}
+
+export default function Home(){
+const [te,setTe]=useState(false)
+const [page,go]=useState('home')
+const {allowed:newYear,publicOpen}=useNewYear(page!=='admin')
+const [greetingDismissed,dismissGreeting]=useState(false)
+const greetingDialog=useRef(null)
+const showGreeting=publicOpen&&!greetingDismissed&&!['poster','new-year','admin'].includes(page)
+useEffect(()=>{
+  if(showGreeting)greetingDialog.current?.showModal()
+},[showGreeting])
+const puzzleSession=useRef(false)
+const [puzzleVisible,setPuzzleVisible]=useSectionVisibility(page,'/api/puzzle?visibility=1')
+const [albumsVisible,setAlbumsVisible]=useSectionVisibility(page,'/api?albumVisibility=1')
 const [menu,toggle]=useState(false)
 const [usage,setUsage]=useState(null)
 const registration=useRef(null)
@@ -256,7 +262,7 @@ const members=sortMembers(all('member'))
 const events=[...all('event')].sort((a,b)=>Date.parse(a.starts)-Date.parse(b.starts))
 const upcomingEvents=events.filter(e=>!e.starts||Date.parse(e.starts)>=Date.now()-86400000)
 const announcements=all('announcement')
-const albums=all('album').filter(a=>isDriveAlbum(a.url))
+const albums=albumsVisible?all('album').filter(a=>isDriveAlbum(a.url)):[]
 const gallery=items.filter(x=>['video','photo'].includes(contentKind(x)))
 const years=[...new Set(gallery.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a)
 const filteredGallery=gallery.filter(a=>(mediaType==='all'||a.kind===mediaType)&&(mediaYear==='all'||String(a.year)===String(mediaYear)))
@@ -338,7 +344,7 @@ return <>
 <img src={s.logo||'/rsy-logo.jpg'} alt=""/>
 <span className="brandTitle">{brand}</span>
 </a>
-<nav className={menu?'open':''}>{Object.keys(pages).filter(k=>k!=='new-year'&&(k!=='puzzle'||puzzleVisible)).map(link)}</nav>
+<nav className={menu?'open':''}>{Object.keys(pages).filter(k=>k!=='new-year'&&(k!=='album'||albumsVisible)&&(k!=='puzzle'||puzzleVisible)).map(link)}</nav>
 <div className="headerActions">
 <a className="igHeaderBtn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="@raising_star_youth"><InstagramIcon size={17}/></a>
 <button type="button" className="language" onClick={()=>{const next=!te;setTe(next);try{localStorage.setItem('lang',next?'te':'en')}catch{}}}>{t('తెలుగు','English')}</button>
@@ -420,7 +426,7 @@ return <>
 <a className="statCard" href="#gallery">
 <span className="statLabel">{t('Gallery','చిత్రాలు')}</span>
 <span className="statValue">{gallery.length+albums.length}</span>
-<span className="statHint">{t('Albums, photos & videos','ఆల్బమ్‌లు, ఫోటోలు & వీడియోలు')} →</span>
+<span className="statHint">{albums.length?t('Albums, photos & videos','ఆల్బమ్‌లు, ఫోటోలు & వీడియోలు'):t('Photos & videos','ఫోటోలు & వీడియోలు')} →</span>
 </a>
 <a className="statCard" href="#donor">
 <span className="statLabel">{t('Public Donations','దాతల సహకారం')}</span>
@@ -473,7 +479,8 @@ return <>
 {!events.length?empty:<div className="eventList">{events.map(renderEventCard)}</div>}
 </>}
 
-{(page==='album'||(page==='gallery'&&albums.length>0))&&albumSection}
+{page==='album'&&albumsVisible===false&&<p className="emptyBox">{t('Albums are currently unavailable.','ప్రస్తుతం ఆల్బమ్‌లు అందుబాటులో లేవు.')} <a href="#gallery">{t(...pages.gallery)}</a></p>}
+{((page==='album'&&albumsVisible)||(page==='gallery'&&albums.length>0))&&albumSection}
 
 {page==='gallery'&&(gallery.length>0||!albums.length)&&<>
 <div className="sectionHead pageHead">
@@ -599,7 +606,7 @@ return <div key={i} className="donorRow">
 <UserTotal label={t('App users','యాప్ వినియోగదారులు')} total={usage?.app}/>
 </>}
 </section>}
-{page==='admin'&&<Admin refresh={refresh} onPuzzleVisibility={setPuzzleVisible}/>}
+{page==='admin'&&<Admin refresh={refresh} onPuzzleVisibility={setPuzzleVisible} albumsVisible={albumsVisible} onAlbumVisibility={setAlbumsVisible}/>}
 </main>
 
 <footer>

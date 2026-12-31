@@ -83,7 +83,7 @@ if(!res.ok)throw Object.assign(Error(data.error),{needsVerification:data.needsVe
 return data
 }
 
-export default function Admin({refresh,onPuzzleVisibility}){
+export default function Admin({refresh,onPuzzleVisibility,albumsVisible,onAlbumVisibility}){
 const [token,setToken]=useState('')
 const {allowed:newYear}=useNewYear(Boolean(token))
 const [adminEmail,setAdminEmail]=useState('')
@@ -122,6 +122,11 @@ setCounts(next)
 }
 
 async function reload(activeToken=token){
+if(kind==='album'){
+onAlbumVisibility(null)
+const {enabled}=await api(activeToken,'getAlbumVisibility')
+onAlbumVisibility(enabled)
+}
 if(kind==='puzzle'){
 setPlayers(null)
 setPuzzleVisible(null)
@@ -290,6 +295,21 @@ Firebase admin login is active. Add <code>SUPABASE_SERVICE_ROLE_KEY</code> to <c
 </button>)}
 </div>
 
+{kind==='album'&&albumsVisible!==null&&<div className="alert alertInfo">
+<label className="checkLabel">
+<input type="checkbox" role="switch" disabled={busy} checked={albumsVisible} onChange={e=>{
+const enabled=e.target.checked
+run(async()=>{
+const result=await api(token,'setAlbumVisibility',null,null,{enabled})
+onAlbumVisibility(result.enabled)
+notice(result.enabled?'Drive albums are now visible.':'Drive albums are now hidden.')
+})
+}}/>
+<strong>Show Drive albums to visitors · {albumsVisible?'Enabled':'Disabled'}</strong>
+</label>
+<small>Hides albums from Home, Gallery and the menu. Saved albums and Google Drive sharing permissions stay unchanged.</small>
+</div>}
+
 {kind==='puzzle'&&puzzleVisible!==null&&<div className="alert alertInfo">
 <label className="checkLabel">
 <input type="checkbox" role="switch" checked={puzzleVisible} onChange={e=>{
@@ -377,7 +397,7 @@ Daily Vinayaka Chavithi countdown
 The Home screen background photo, Poster Maker default Ganesh image, and Ganesh Chaturthi countdown update automatically and are locked from Settings.
 </div>}
 
-{kind==='album'&&<div className="alert alertInfo">Album names are public. In Drive, share the folder with your audience as Viewer and allow downloads. Anyone who opens it can copy the link.</div>}
+{kind==='album'&&<div className="alert alertInfo">Album names are public when enabled. In Drive, share the folder with your audience as Viewer and allow downloads. Anyone who opens it can copy the link.</div>}
 <div className="adminFormGrid">
 {fields[kind].split(' ').map(k=>{
 const base=k.replace('_te','')

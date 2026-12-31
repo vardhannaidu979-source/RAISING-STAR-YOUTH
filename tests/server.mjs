@@ -15,7 +15,7 @@ delete process.env.SUPABASE_SERVICE_ROLE_KEY
 
 let lookupUser={email:'admin@example.com',disabled:false}
 let lookupOk=true
-let stored,setting,claimed,puzzle
+let stored,setting,claimed,puzzle,albums
 global.fetch=async (url,options)=>{
 if(url.includes('identitytoolkit.googleapis.com')){
 return Response.json(lookupOk?{users:[lookupUser]}:{error:{message:'INVALID_ID_TOKEN'}},{status:lookupOk?200:400})
@@ -26,6 +26,10 @@ if(url.endsWith('/latest.json')){
   return Response.json(stored||null)
 }
 if(url.endsWith('/config/vapid.json'))return Response.json({publicKey:'public',privateKey:'private'})
+if(url.endsWith('/config/albums.json')){
+  if(options.method==='POST')albums=JSON.parse(options.body)
+  return Response.json(albums||null)
+}
 if(url.endsWith('/config/puzzle.json')){
   if(options.method==='POST')puzzle=JSON.parse(options.body)
   return Response.json(puzzle||null)
@@ -89,11 +93,16 @@ assert.equal(await callApi(validToken,{action:'list',table:'donors'}),400)
 // 7. With Supabase configured: invalid table -> 400, valid settings save -> 200
 process.env.NEXT_PUBLIC_SUPABASE_URL='https://mock.invalid'
 process.env.SUPABASE_SERVICE_ROLE_KEY='test-service-key'
+const hideAlbums={action:'setAlbumVisibility',row:{enabled:false}}
+const albumStatus=async()=> (await GET(new Request('https://example.com/api?albumVisibility=1'))).json()
+assert.deepEqual(await albumStatus(),{enabled:true})
+assert.equal(await callApi(false,hideAlbums),401)
 const hide={action:'setPuzzleVisibility',row:{enabled:false}}
 assert.equal(await callApi(false,hide),401)
 lookupUser.email='visitor@example.com'
 assert.equal(await callApi(validToken,{action:'listPuzzlePlayers'}),403)
 assert.equal(await callApi(validToken,{action:'deletePuzzlePlayer',row:{player:'First-ABCDEF'}}),403)
+assert.equal(await callApi(validToken,hideAlbums),403)
 assert.equal(await callApi(validToken,hide),403)
 lookupUser.email='owner@example.com'
 assert.equal(await callApi(validToken,{...hide,row:{enabled:'false'}}),400)
@@ -102,6 +111,13 @@ assert.equal(puzzle.enabled,false)
 assert.equal(await callApi(validToken,{action:'getPuzzleVisibility'}),200)
 assert.equal(await callApi(validToken,{...hide,row:{enabled:true}}),200)
 assert.equal(puzzle.enabled,true)
+assert.equal(await callApi(validToken,{...hideAlbums,row:{enabled:'false'}}),400)
+assert.equal(await callApi(validToken,hideAlbums),200)
+assert.deepEqual(await albumStatus(),{enabled:false})
+assert.equal(puzzle.enabled,true)
+assert.equal(await callApi(validToken,{action:'getAlbumVisibility'}),200)
+assert.equal(await callApi(validToken,{...hideAlbums,row:{enabled:true}}),200)
+assert.deepEqual(await albumStatus(),{enabled:true})
 assert.equal(await callApi(validToken,{action:'save',table:'admins',row:{}}),400)
 assert.equal(await callApi(validToken,{action:'save',table:'settings',id:1,row:{logo:'sample'}}),200)
 // 8. Reorder validation: invalid id -> 400, valid UUIDs -> 200

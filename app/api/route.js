@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
 import {deletePlayer,listPlayers} from '../../lib/puzzlePlayers.js'
-import {latest,publish,countdownSettings,setCountdown,puzzleSettings,setPuzzleVisibility} from '../../lib/messages.js'
+import {latest,publish,countdownSettings,setCountdown,puzzleSettings,setPuzzleVisibility,albumSettings,setAlbumVisibility} from '../../lib/messages.js'
 
 const reply=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}})
 
@@ -97,7 +97,12 @@ const launch=Date.parse('2027-01-01T00:00:00+05:30')
 const end=Date.parse('2027-01-02T00:00:00+05:30')
 
 export async function GET(req){
-const design=new URL(req.url).searchParams.get('newYear')
+const params=new URL(req.url).searchParams
+if(params.has('albumVisibility')){
+try{return reply(await albumSettings())}
+catch{return reply({error:'Album settings unavailable'},503)}
+}
+const design=params.get('newYear')
 if(!['status','gold','fire'].includes(design))return reply({},404)
 const now=Date.now()
 const publicOpen=now>=launch&&now<end
@@ -151,6 +156,8 @@ if(action==='lastMessage')return reply(await latest())
 if(action==='sendMessage')return reply(await publish(row))
 if(action==='getCountdown')return reply(await countdownSettings())
 if(action==='setCountdown')return reply(await setCountdown(row))
+if(action==='getAlbumVisibility')return reply(await albumSettings())
+if(action==='setAlbumVisibility')return reply(await setAlbumVisibility(row))
 if(action==='getPuzzleVisibility')return reply(await puzzleSettings())
 if(action==='setPuzzleVisibility')return reply(await setPuzzleVisibility(row))
 if(action==='listPuzzlePlayers')return reply(await listPlayers())
