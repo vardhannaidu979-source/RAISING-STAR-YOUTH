@@ -374,7 +374,7 @@ return <>
 <h1>{t('Ganesh','వినాయక')} <em>{t('Chaturthi','చవితి')}</em></h1>
 <p className="heroQuote" lang="te"><img src={handwriting.src} width={handwriting.width} height={handwriting.height} alt="మనల్ని ఎవడ్రా ఆపేది!"/></p>
 <div className="heroActions">
-<a className="btn btnGold" href={newYear?'#new-year':'#poster'}>✧ {newYear?t('New Year Poster','నూతన సంవత్సర పోస్టర్'):t('Create Poster','పోస్టర్ తయారు చేయండి')}</a>
+<a className="btn btnGold" href={publicOpen?'#new-year':'#poster'}>✧ {publicOpen?t('New Year Poster','నూతన సంవత్సర పోస్టర్'):t('Create Poster','పోస్టర్ తయారు చేయండి')}</a>
 <a className="btn btnGhost" href="#event">{t('View Schedule','కార్యక్రమాలు')} →</a>
 </div>
 </div>
@@ -441,10 +441,10 @@ return <>
 
 <section className="posterBanner">
 <div>
-<h3>{newYear?t('Make your New Year 2027 poster','మీ నూతన సంవత్సర 2027 పోస్టర్ తయారు చేయండి'):t('Make your Ganesh Chaturthi poster','మీ వినాయక చవితి పోస్టర్ తయారు చేయండి')}</h3>
+<h3>{publicOpen?t('Make your New Year 2027 poster','మీ నూతన సంవత్సర 2027 పోస్టర్ తయారు చేయండి'):t('Make your Ganesh Chaturthi poster','మీ వినాయక చవితి పోస్టర్ తయారు చేయండి')}</h3>
 <p>{t('Add your name and optional photo — download or share straight to WhatsApp status.','మీ పేరు మరియు ఫోటోతో WhatsApp స్టేటస్ కోసం డౌన్‌లోడ్ లేదా షేర్ చేయండి.')}</p>
 </div>
-<a className="btn" href={newYear?'#new-year':'#poster'}>✧ {newYear?t('Open New Year posters','నూతన సంవత్సర పోస్టర్లు'):t('Open Poster Maker','పోస్టర్ తయారీ')}</a>
+<a className="btn" href={publicOpen?'#new-year':'#poster'}>✧ {publicOpen?t('Open New Year posters','నూతన సంవత్సర పోస్టర్లు'):t('Open Poster Maker','పోస్టర్ తయారీ')}</a>
 </section>
 </>}
 </>}
