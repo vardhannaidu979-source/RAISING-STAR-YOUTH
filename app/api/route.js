@@ -93,11 +93,12 @@ if(page.length<500)return rows
 }
 
 const preview=Date.parse('2026-12-31T00:00:00+05:30')
-const launch=Date.parse('2027-01-01T00:00:00+05:30')
+import {launch} from '../../lib/launch.js'
 const end=Date.parse('2027-01-02T00:00:00+05:30')
 
 export async function GET(req){
 const params=new URL(req.url).searchParams
+if(params.has('launch'))return reply({remaining:Math.max(0,launch-Date.now())})
 if(params.has('albumVisibility')){
 try{return reply(await albumSettings())}
 catch{return reply({error:'Album settings unavailable'},503)}

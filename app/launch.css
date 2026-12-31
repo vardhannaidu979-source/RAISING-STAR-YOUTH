@@ -1,0 +1,23 @@
+﻿.rsyLaunch{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;place-items:center;padding:96px 4vw 64px;text-align:center;color:#fff5df;background:radial-gradient(ellipse at 50% 110%,#ac3556,transparent 52%),radial-gradient(ellipse at 50% 20%,#452160,transparent 65%),#090923}
+.rsyLaunch .launchLogin{position:absolute;right:5%;top:24px;background:#ffffff0a;border:1px solid #ffdc9777;color:#ffe7b2;border-radius:40px;padding:10px 20px;font:600 14px system-ui}
+.rsyLaunch .launchLogin:hover{background:#592d60}
+.launchCore{width:min(100%,780px);animation:launchRise .9s both}
+.launchCore img{width:clamp(90px,16vh,150px);margin:auto;border-radius:50%;box-shadow:0 0 0 5px #ffdc8230,0 0 65px #ffab4c66;animation:launchFloat 4s ease-in-out infinite alternate}
+.launchCore h1{font:700 clamp(26px,6vw,64px)/1.2 Cinzel,serif;color:#ffdf9d;margin:32px 0 14px}
+.launchCore p{font-size:clamp(17px,3vw,24px);letter-spacing:.04em}
+.launchClock{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1.5vw,16px);max-width:620px;margin:32px auto}
+.launchClock div{border-radius:18px;background:linear-gradient(#ffffff19,#ffffff05);backdrop-filter:blur(8px);border:1px solid #ffdf9d55;box-shadow:0 16px 36px #07001c44;padding:18px 0;text-transform:uppercase;font-size:clamp(9px,2vw,13px);letter-spacing:.1em;color:#ffdcad}
+.launchClock b,.launchCore strong{display:block;font:700 clamp(32px,9vw,80px)/1.2 system-ui;font-variant-numeric:tabular-nums;color:white;animation:launchRise .35s both;margin-bottom:6px}
+.launchDate{color:#ffe3ca;letter-spacing:.06em}
+.launchStars{position:absolute;inset:0;z-index:-1}
+.launchStars i{position:absolute;width:3px;height:3px;background:#ffe6af;border-radius:50%;box-shadow:0 0 8px #ffc973;animation:launchGlow 1.8s infinite alternate}
+.launchStars i:nth-child(5n){width:10px;height:10px;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.unveiled .launchStars{animation:launchBurst 2.2s ease-out both}
+.unveiled .launchStars i{scale:2}
+.unveiled strong{font-size:clamp(80px,17vw,150px);color:#ffdf91;text-shadow:0 0 42px #ff9a48;animation:launchRise .8s both}
+@keyframes launchBurst{from{transform:scale(.03) rotate(-35deg);filter:brightness(5)}to{transform:scale(1.3)}}
+@keyframes launchRise{from{opacity:0;transform:translateY(12px)}}
+@keyframes launchFloat{to{transform:translateY(-8px)}}
+@keyframes launchGlow{from{opacity:.15}to{opacity:1;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){.rsyLaunch *{animation:none!important}}
+.rsyLaunch.unveiled{position:fixed;inset:0;z-index:9999;pointer-events:none;background:transparent}
