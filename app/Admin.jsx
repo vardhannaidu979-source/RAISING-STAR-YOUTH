@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 import {upload} from '../lib/db'
-import {contentKind} from '../lib/gameCards'
+import {contentKind,isDriveAlbum} from '../lib/gameCards'
 import {totalTime} from '../lib/puzzle'
 import MemberCrop from './MemberCrop'
 import GalleryCrop from './GalleryCrop'
@@ -17,6 +17,7 @@ const sections=[
 {key:'event',label:'Events',icon:'📅'},
 {key:'announcement',label:'Announcements',icon:'📢'},
 {key:'donor',label:'Donors',icon:'🙏'},
+{key:'album',label:'Drive Albums',icon:'📁'},
 {key:'photo',label:'Photos',icon:'🖼️'},
 {key:'puzzle',label:'Picture Puzzle',icon:'🎴'},
 {key:'video',label:'Videos',icon:'🎬'},
@@ -30,6 +31,7 @@ announcement:'title title_te detail detail_te',
 event:'title title_te starts detail detail_te url',
 member:'title title_te detail detail_te sort_order image',
 donor:'name amount show_name show_amount',
+album:'title title_te url',
 photo:'title title_te year image',
 puzzle:'title title_te image',
 video:'title title_te year url',
@@ -44,10 +46,10 @@ sort_order:'number',url:'url',email:'email',color:'color',
 }
 
 const fieldLabels={
-title:k=>k==='member'?'Member name':'Title',
+title:k=>k==='album'?'Album name':k==='member'?'Member name':'Title',
 detail:k=>k==='event'?'Venue':k==='member'?'Role (e.g. President)':'Message',
 starts:()=>'Date & time (IST)',
-url:k=>k==='video'?'YouTube link':'Map link (optional)',
+url:k=>k==='album'?'Google Drive folder link':k==='video'?'YouTube link':'Map link (optional)',
 image:k=>k==='settings'?'Default Ganesh banner':k==='template'?'Ganesh image (optional)':'Picture',
 show_name:()=>'Donor agreed to publish name',
 show_amount:()=>'Donor agreed to publish amount',
@@ -189,6 +191,11 @@ row[k]=Number.isFinite(parsed)&&parsed>=0?parsed:(rows.length+1)
 }else{
 row[k]=String(v||'').trim()||null
 }
+}
+if(kind==='album'){
+if(!row.title)throw Error('Enter an album name.')
+if(!isDriveAlbum(row.url))throw Error('Paste a Google Drive folder link from Share → Copy link.')
+Object.assign(row,{kind:'video',style:'drive-album'})
 }
 if(kind==='puzzle')Object.assign(row,{kind:'photo',style:'puzzle-image'})
 const saved=await api(activeToken,'save',table,edit.id,row)
@@ -370,13 +377,14 @@ Daily Vinayaka Chavithi countdown
 The Home screen background photo, Poster Maker default Ganesh image, and Ganesh Chaturthi countdown update automatically and are locked from Settings.
 </div>}
 
+{kind==='album'&&<div className="alert alertInfo">Album names are public. In Drive, share the folder with your audience as Viewer and allow downloads. Anyone who opens it can copy the link.</div>}
 <div className="adminFormGrid">
 {fields[kind].split(' ').map(k=>{
 const base=k.replace('_te','')
 const isTe=k.endsWith('_te')
 const type=types[k]||'text'
 const v=edit[k]
-const required=['title','year','starts','name','amount','start_date','end_date'].includes(k)||k==='detail'&&['event','member'].includes(kind)||k==='url'&&kind==='video'||k==='image'&&!v&&['member','photo','ganesh'].includes(kind)
+const required=['title','year','starts','name','amount','start_date','end_date'].includes(k)||k==='detail'&&['event','member'].includes(kind)||k==='url'&&['album','video'].includes(kind)||k==='image'&&!v&&['member','photo','ganesh'].includes(kind)
 const full=type==='file'||type==='checkbox'||k==='url'||k==='address'||k==='address_te'||k==='starts'
 const labelText=(fieldLabels[base]?fieldLabels[base](kind):base)+(isTe?' (Telugu)':'')+(required?' *':'')
 

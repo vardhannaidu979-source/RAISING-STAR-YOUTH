@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import dynamic from 'next/dynamic'
 import AppMessages from './AppMessages'
 import {live,list} from '../lib/db'
-import {contentKind} from '../lib/gameCards'
+import {contentKind,isDriveAlbum} from '../lib/gameCards'
 import {readVisibility} from '../lib/puzzle'
 import handwriting from '../public/rsy-caption.png'
 import {useNewYear} from './useNewYear'
@@ -30,6 +30,7 @@ const pages={
 
 home:['Home','ముఖపుట'],
 event:['Events','కార్యక్రమాలు'],
+album:['Albums','ఆల్బమ్‌లు'],
 gallery:['Gallery','చిత్రాలు'],
 member:['Members','సభ్యులు'],
 donor:['Donors','దాతలు'],
@@ -255,6 +256,7 @@ const members=sortMembers(all('member'))
 const events=[...all('event')].sort((a,b)=>Date.parse(a.starts)-Date.parse(b.starts))
 const upcomingEvents=events.filter(e=>!e.starts||Date.parse(e.starts)>=Date.now()-86400000)
 const announcements=all('announcement')
+const albums=all('album').filter(a=>isDriveAlbum(a.url))
 const gallery=items.filter(x=>['video','photo'].includes(contentKind(x)))
 const years=[...new Set(gallery.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a)
 const filteredGallery=gallery.filter(a=>(mediaType==='all'||a.kind===mediaType)&&(mediaYear==='all'||String(a.year)===String(mediaYear)))
@@ -455,6 +457,19 @@ return <>
 <span className="countBadge">{events.length} {t('events','కార్యక్రమాలు')}</span>
 </div>
 {!events.length?empty:<div className="eventList">{events.map(renderEventCard)}</div>}
+</>}
+
+{page==='album'&&<>
+<div className="sectionHead pageHead">
+<div><h2 className="ornament">{t('Photo Albums','ఫోటో ఆల్బమ్‌లు')}</h2>
+<p className="sectionSub">{t('Choose an album to view or download photos in Google Drive.','Google Driveలో ఫోటోలు చూడటానికి లేదా డౌన్‌లోడ్ చేయడానికి ఆల్బమ్‌ను ఎంచుకోండి.')}</p></div>
+<span className="countBadge">{albums.length}</span>
+</div>
+{!albums.length?empty:<div className="albumGrid">{albums.map(a=>
+<a className="albumLink" key={a.id} href={a.url} target="_blank" rel="noopener noreferrer">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v1H2zm0 6h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>
+<strong>{tr(a,'title')}</strong><span aria-hidden="true">↗</span>
+</a>)}</div>}
 </>}
 
 {page==='gallery'&&<>

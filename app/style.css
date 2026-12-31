@@ -970,3 +970,7 @@ white-space:normal;text-wrap:balance;overflow:visible;text-overflow:clip;
 footer{padding:18px 0 calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
 }
 .swatchDot{width:14px;height:14px;border-radius:999px;border:1px solid rgba(0,0,0,.18);flex-shrink:0}
+
+.albumGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.albumLink{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:22px;border:1px solid #d9a747;border-radius:16px;background:#581519;color:#ffdb86;text-decoration:none;font-size:1.15rem;overflow-wrap:anywhere}
+.albumLink:hover,.albumLink:focus-visible{background:#801f24;border-color:#ffe6ac}
