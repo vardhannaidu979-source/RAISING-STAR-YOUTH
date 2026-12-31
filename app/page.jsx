@@ -34,6 +34,7 @@ gallery:['Gallery','చిత్రాలు'],
 member:['Members','సభ్యులు'],
 donor:['Donors','దాతలు'],
 poster:['Poster Maker','పోస్టర్'],
+'new-year':['New Year 2027','నూతన సంవత్సరం 2027'],
 puzzle:['Picture Puzzle','చిత్ర పజిల్'],
 usage:['Users','వినియోగదారులు'],
 contact:['Contact','సంప్రదించండి'],
@@ -105,7 +106,7 @@ const [page,go]=useState('home')
 const newYear=useNewYear(page!=='admin')
 const [greetingDismissed,dismissGreeting]=useState(false)
 const greetingDialog=useRef(null)
-const showGreeting=newYear&&!greetingDismissed&&page!=='poster'&&page!=='admin'
+const showGreeting=newYear&&!greetingDismissed&&!['poster','new-year','admin'].includes(page)
 useEffect(()=>{
   if(showGreeting)greetingDialog.current?.showModal()
 },[showGreeting])
@@ -307,7 +308,7 @@ return <>
   <h2 id="newYearTitle">{t('Happy New Year!','నూతన సంవత్సర శుభాకాంక్షలు!')}</h2>
   <strong>2027</strong>
   <p>{t('Choose one of two New Year posters, add your name and photo, and share it with friends.','రెండు నూతన సంవత్సర పోస్టర్లలో ఒకటి ఎంచుకుని, మీ పేరు, ఫోటో జోడించి స్నేహితులతో పంచుకోండి.')}</p>
-  <a className="btn btnGold" href="#poster" onClick={()=>dismissGreeting(true)}>{t('Create my poster','నా పోస్టర్ తయారు చేయండి')}</a>
+  <a className="btn btnGold" href="#new-year" onClick={()=>dismissGreeting(true)}>{t('Create my poster','నా పోస్టర్ తయారు చేయండి')}</a>
   <button className="btnGhost" type="button" onClick={()=>dismissGreeting(true)}>{t('Maybe later','తర్వాత')}</button>
 </dialog>}
 <header>
@@ -323,7 +324,7 @@ return <>
 <img src={s.logo||'/rsy-logo.jpg'} alt=""/>
 <span className="brandTitle">{brand}</span>
 </a>
-<nav className={menu?'open':''}>{Object.keys(pages).filter(k=>k!=='puzzle'||puzzleVisible).map(link)}</nav>
+<nav className={menu?'open':''}>{Object.keys(pages).filter(k=>k!=='new-year'&&(k!=='puzzle'||puzzleVisible)).map(link)}</nav>
 <div className="headerActions">
 <a className="igHeaderBtn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="@raising_star_youth"><InstagramIcon size={17}/></a>
 <button type="button" className="language" onClick={()=>{const next=!te;setTe(next);try{localStorage.setItem('lang',next?'te':'en')}catch{}}}>{t('తెలుగు','English')}</button>
@@ -373,7 +374,7 @@ return <>
 <h1>{t('Ganesh','వినాయక')} <em>{t('Chaturthi','చవితి')}</em></h1>
 <p className="heroQuote" lang="te"><img src={handwriting.src} width={handwriting.width} height={handwriting.height} alt="మనల్ని ఎవడ్రా ఆపేది!"/></p>
 <div className="heroActions">
-<a className="btn btnGold" href="#poster">✧ {t('Create Poster','పోస్టర్ తయారు చేయండి')}</a>
+<a className="btn btnGold" href={newYear?'#new-year':'#poster'}>✧ {newYear?t('New Year Poster','నూతన సంవత్సర పోస్టర్'):t('Create Poster','పోస్టర్ తయారు చేయండి')}</a>
 <a className="btn btnGhost" href="#event">{t('View Schedule','కార్యక్రమాలు')} →</a>
 </div>
 </div>
@@ -443,7 +444,7 @@ return <>
 <h3>{newYear?t('Make your New Year 2027 poster','మీ నూతన సంవత్సర 2027 పోస్టర్ తయారు చేయండి'):t('Make your Ganesh Chaturthi poster','మీ వినాయక చవితి పోస్టర్ తయారు చేయండి')}</h3>
 <p>{t('Add your name and optional photo — download or share straight to WhatsApp status.','మీ పేరు మరియు ఫోటోతో WhatsApp స్టేటస్ కోసం డౌన్‌లోడ్ లేదా షేర్ చేయండి.')}</p>
 </div>
-<a className="btn" href="#poster">✧ {t('Open Poster Maker','పోస్టర్ తయారీ')}</a>
+<a className="btn" href={newYear?'#new-year':'#poster'}>✧ {newYear?t('Open New Year posters','నూతన సంవత్సర పోస్టర్లు'):t('Open Poster Maker','పోస్టర్ తయారీ')}</a>
 </section>
 </>}
 </>}
@@ -561,11 +562,17 @@ return <div key={i} className="donorRow">
 {page==='puzzle'&&(puzzleVisible&&(data||err)
   ?<PicturePuzzle session={puzzleSession} photos={all('puzzle')} t={t} tr={tr} onHidden={()=>setPuzzleVisible(false)}/>
   :<p className="emptyBox" role="status">{puzzleVisible===false?t('The admin has paused the puzzle. Your completed levels are saved.','నిర్వాహకులు ఆటను ఆపారు. పూర్తి చేసిన స్థాయులు భద్రంగా ఉన్నాయి.'):t('Connecting to Picture Puzzle…','చిత్ర పజిల్ తెరుస్తున్నాం…')}</p>)}
+{page==='new-year'&&<section className="yearStudio">
+<h2 className="ornament">{t('New Year 2027 Posters','నూతన సంవత్సర 2027 పోస్టర్లు')}</h2>
+{newYear?<Poster {...{s,t,tr,items}} newYear/>:
+<p role="status">{newYear===null?t('Checking access…','తనిఖీ చేస్తోంది…'):t('Available on January 1, 2027 (IST). Admins can preview from December 31.','జనవరి 1, 2027న అందుబాటులో ఉంటుంది. నిర్వాహకులకు డిసెంబర్ 31 నుంచి అందుబాటులో ఉంటుంది.')}</p>}
+</section>}
+
 {page==='poster'&&<>
 <div className="sectionHead pageHead">
 <div><h2 className="ornament">{t('Poster Maker','పోస్టర్ తయారీ')}</h2><p className="sectionSub">{t('Create a custom festival greeting for WhatsApp or Instagram','WhatsApp మరియు Instagram కోసం మీ స్వంత పోస్టర్')}</p></div>
 </div>
-<Poster {...{s,t,tr,items,newYear}}/>
+<Poster {...{s,t,tr,items}}/>
 </>}
 
 {page==='usage'&&<section className="userTotals" aria-live="polite">

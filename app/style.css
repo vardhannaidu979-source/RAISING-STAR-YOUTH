@@ -716,6 +716,12 @@ display:grid;place-items:center;border:1px solid var(--gold-line);
 .newYearGreeting button{margin-top:10px}
 
 /* Poster Maker */
+.yearStudio{max-width:940px;margin:auto}
+.yearStudio h2{text-align:center;margin:16px 0 24px}
+.yearStudio .pillRow button{flex:1;min-height:54px;border:2px solid transparent;color:#fff3d7;background:linear-gradient(125deg,#43000a,#971d12)}
+.yearStudio .pillRow button:last-child{background:linear-gradient(125deg,#101010 45%,#b41108)}
+.yearStudio .pillRow button.active{border-color:#ffcf64;box-shadow:0 0 0 2px #761213}
+.yearStudio .posterCanvas{aspect-ratio:9/16;height:auto;width:min(100%,41vh)}
 .posterGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:20px;align-items:start}
 .posterStep{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid rgba(212,146,31,.18)}
 .posterStep:last-of-type{border-bottom:0}

@@ -12,10 +12,10 @@ export async function newYearRequest(design){
 }
 
 export function useNewYear(enabled){
-  const [available,setAvailable]=useState(false)
+  const [available,setAvailable]=useState(null)
   useEffect(()=>{
     if(!enabled){
-      setAvailable(false)
+      setAvailable(null)
       return
     }
     let timer,version=0

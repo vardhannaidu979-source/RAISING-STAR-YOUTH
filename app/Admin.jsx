@@ -265,7 +265,7 @@ return <section className="card adminShell">
 {newYear&&<div className="posterBanner">
 <div><h3>Happy New Year 2027</h3>
 <p>Preview Royal Gold and Red &amp; Black. Add a name and photo to download.</p></div>
-<a className="btn btnGold" href="#poster">Open New Year posters</a>
+<a className="btn btnGold" href="#new-year">Open New Year posters</a>
 </div>}
 
 {msg&&<div role="status" className={'alert '+(msg.tone==='err'?'alertErr':msg.tone==='info'?'alertInfo':'alertOk')}>{msg.text}</div>}

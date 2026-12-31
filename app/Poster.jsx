@@ -21,7 +21,7 @@ return cache.get(src)
 
 export default function Poster({s,items,t,tr,newYear}){
 const [mode,setMode]=useState('gold')
-const design=newYear&&mode!=='festival'?mode:null
+const design=newYear?mode:null
 const background=useRef(null)
 const list=items.filter(x=>x.kind==='template'),choices=list.length?list:templates
 const [i,pick]=useState(0)
@@ -42,7 +42,7 @@ useEffect(()=>{
 let active=true;setReady(false);fail('')
 if(!design)background.current=null
 else if(background.current?.design!==design)background.current={design,image:loadDesign(design)}
-Promise.all([design?load('/rsy-caption.png'):load(s.logo||'/rsy-logo.jpg'),design?background.current.image:load(art||theme.image||'/ganesh.webp'),document.fonts.load('700 60px "Noto Sans Telugu"','తెలుగు'),document.fonts.load('400 80px "Metal Mania"','ABC')]).then(([logo,god])=>{
+Promise.all([design?null:load(s.logo||'/rsy-logo.jpg'),design?background.current.image:load(art||theme.image||'/ganesh.webp'),document.fonts.load('700 60px "Noto Sans Telugu"','తెలుగు'),document.fonts.load(design?'700 80px "Cinzel"':'400 80px "Metal Mania"','ABC')]).then(([logo,god])=>{
 if(!active)return
 const c=canvas.current,h=design||tall?1920:1080;c.width=1080;c.height=h
 const g=c.getContext('2d'),gold='#ffce70'
@@ -65,13 +65,9 @@ g.fillText(str,540,y,max)
 }
 if(design){
 g.drawImage(god,0,0,1080,h)
-g.save()
-g.filter='brightness(0) invert(1)'
-g.drawImage(logo,345,1250,390,130)
-g.restore()
 if(photo){
-picture(photo,540,1535,274,137,crop)
-g.beginPath();g.arc(540,1535,145,0,2*Math.PI);g.lineWidth=2;g.stroke()
+picture(photo,540,1428,284,142,crop)
+g.beginPath();g.arc(540,1428,151,0,2*Math.PI);g.lineWidth=2;g.stroke()
 }
 }else{
 picture(logo,540,tall?144:105,tall?156:96,12,undefined,true)
@@ -84,9 +80,9 @@ if(photo)picture(photo,540,tall?1565:900,tall?196:78,110,crop)
 }
 const n=name.trim()||t('Your name','మీ పేరు')
 const seg=Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(n),x=>x.segment)
-const nameY=design?(photo?1765:1560):tall?(photo?1735:1555):(photo?978:905)
-const lineGap=design||tall?32:21
-const nameFont='400 {px}px "Metal Mania", "Noto Sans Telugu", "Nirmala UI", serif'
+const nameY=design?(photo?1668:1500):tall?(photo?1735:1555):(photo?978:905)
+const lineGap=design?38:tall?32:21
+const nameFont=design?'700 {px}px "Cinzel", "Noto Sans Telugu", serif':'400 {px}px "Metal Mania", "Noto Sans Telugu", "Nirmala UI", serif'
 const portrait=design||tall
 if(seg.length>25){
 let cut=Math.ceil(seg.length/2)
@@ -94,6 +90,13 @@ for(let j=0;j<5;j++){if(seg[cut+j]===' '){cut+=j;break}if(seg[cut-j]===' '){cut-
 line(seg.slice(0,cut).join(''),nameY-lineGap,portrait?62:40,'white',design?780:910,nameFont)
 line(seg.slice(cut).join('').trim(),nameY+lineGap,portrait?62:40,'white',design?780:910,nameFont)
 }else line(n,nameY,portrait?88:56,'white',design?780:910,nameFont)
+if(design){
+const ruleY=nameY+(seg.length>25?94:76)
+g.fillStyle=gold
+for(const x of [320,562])g.fillRect(x,ruleY,198,2)
+line('✦',ruleY,26)
+line('మనల్ని ఎవడ్రా ఆపేది!',ruleY+64,52,'#ffda85',640,'700 {px}px "Noto Sans Telugu", sans-serif')
+}
 setReady(true)
 }).catch(e=>active&&fail(e.message))
 return ()=>{active=false}
@@ -113,9 +116,9 @@ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=
 return <div className="posterGrid">
 <section className="card">
 {newYear&&<div className="posterStep" style={{marginBottom:14}}>
-<strong>{t('Happy New Year 2027','నూతన సంవత్సర శుభాకాంక్షలు 2027')}</strong>
+<strong>{t('Choose your design','డిజైన్ ఎంచుకోండి')}</strong>
 <div className="pillRow">
-{[['gold',t('Royal Gold','బంగారం')],['fire',t('Red & Black','ఎరుపు & నలుపు')],['festival',t('Ganesh Chaturthi','వినాయక చవితి')]].map(([key,label])=>
+{[['gold',t('Royal Gold','బంగారం')],['fire',t('Red & Black','ఎరుపు & నలుపు')]].map(([key,label])=>
 <button key={key} type="button" className={'pill '+(mode===key?'active':'')} aria-pressed={mode===key} onClick={()=>setMode(key)}>{label}</button>)}
 </div>
 </div>}
