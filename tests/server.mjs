@@ -123,7 +123,7 @@ send.row.effect='rise'
 send.row.body='Edited message'
 assert.equal(await callApi(validToken,send),200)
 assert.equal(stored.marker,'🔵')
-assert.equal(stored.effect,'rise')
+assert.equal(stored.effect,undefined)
 assert.notEqual(stored.id,first)
 const url='https://mock.invalid/api/messages'
 assert.equal(await (await messages(new Request(url))).json(),null)

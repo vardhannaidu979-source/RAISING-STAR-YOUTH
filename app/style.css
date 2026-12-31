@@ -22,23 +22,6 @@
 .playerLine{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere;margin-bottom:18px}
 .messageEditor{display:grid;gap:14px;max-width:640px;width:100%;margin:auto}
 .messageEditor textarea{resize:vertical}
-.memberToast{position:fixed;z-index:10000;inset:auto 0 max(18px,env(safe-area-inset-bottom));margin:auto;width:min(440px,92vw);max-height:75dvh;overflow:auto;border-radius:20px;box-shadow:0 12px 44px #23091855}
-.memberMessage{--start:#9d1839;--end:#410722;position:relative;isolation:isolate;overflow:hidden;padding:22px;border-radius:20px;background:linear-gradient(125deg,var(--start),var(--end));color:white;border:1px solid #ffdf9780;overflow-wrap:anywhere}
-.memberMessage[data-theme=ocean]{--start:#075e9a;--end:#0c1b52}
-.memberMessage[data-theme=violet]{--start:#7639a8;--end:#29144e}
-.memberMessage[data-theme=emerald]{--start:#046954;--end:#052f34}
-.memberMessage .messageBrand{font-size:13px;font-weight:700;letter-spacing:1px;color:#ffda87}
-.memberMessage h3{font-size:22px;color:white;margin:10px 0 4px}
-.memberMessage p{color:#fff;margin:0;white-space:pre-wrap;line-height:1.6}
-.memberMessage button{margin-top:14px}
-@media(prefers-reduced-motion:no-preference){
-  .memberMessage[data-effect=rise]{animation:messageRise .5s ease-out}
-  .memberMessage[data-effect=sparkle]::after{content:"✧  ✦  ✧";position:absolute;right:16px;top:12px;color:#ffdf97;animation:messageGlow 1.4s ease-in-out 3}
-  .memberMessage[data-effect=sparkle]::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 36%,#fff3,transparent 64%);animation:messageShine 2s ease-in-out 2}
-}
-@keyframes messageRise{from{opacity:0;transform:translateY(32px)}}
-@keyframes messageGlow{50%{opacity:.3;transform:scale(.75)}}
-@keyframes messageShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .pushInvite{text-align:center;margin:10px auto;font-size:14px}
 .userTotals{display:flex;flex-wrap:wrap;gap:16px;max-width:740px;margin:clamp(32px,9vh,100px) auto;text-align:center;justify-content:center}
 .userTotal{flex:1 1 230px;border-radius:22px;border:1px solid #d5a559;background:linear-gradient(145deg,#63182a,#260812);color:#fff1d6;padding:32px 12px;font-weight:600;box-shadow:0 12px 28px #40071620}
