@@ -717,6 +717,11 @@ display:grid;place-items:center;border:1px solid var(--gold-line);
 
 /* Poster Maker */
 .yearStudio{max-width:940px;margin:auto}
+.yearCropPreview{
+width:min(100%,208px,32svh);height:auto;justify-self:center;
+border-radius:50%;outline:3px solid var(--gold-line);margin:6px 0;
+}
+.yearStudio input[type=range]{padding:0;height:30px;accent-color:var(--wine)}
 .yearStudio h2{text-align:center;margin:16px 0 24px}
 .yearStudio .pillRow button{flex:1;min-height:54px;border:2px solid transparent;color:#fff3d7;background:linear-gradient(125deg,#43000a,#971d12)}
 .yearStudio .pillRow button:last-child{background:linear-gradient(125deg,#101010 45%,#b41108)}

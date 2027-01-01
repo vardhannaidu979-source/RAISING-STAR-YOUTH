@@ -5,6 +5,11 @@ import {templates} from '../lib/sample'
 
 import {newYearRequest} from './useNewYear'
 
+function drawCrop(g,a,x,y,d,cr,contain=false){
+const scale=(contain?Math.min:Math.max)(d/a.width,d/a.height)*cr[0],w=a.width*scale,b=a.height*scale
+g.drawImage(a,x-w/2+(w-d)*cr[1]/2,y-b/2+(b-d)*cr[2]/2,w,b)
+}
+
 async function loadDesign(design){
 const response=await newYearRequest(design)
 return createImageBitmap(await response.blob())
@@ -33,6 +38,13 @@ const [art,setArt]=useState('')
 const [ready,setReady]=useState(false)
 const [error,fail]=useState('')
 const canvas=useRef()
+const cropPreview=useRef(null)
+useEffect(()=>{
+if(!design||!photo||!cropPreview.current)return
+const g=cropPreview.current.getContext('2d')
+g.clearRect(0,0,284,284)
+drawCrop(g,photo,142,142,284,crop)
+},[design,photo,crop])
 const theme=choices[i]||choices[0]
 const year=design?2027:getGaneshFestival().year
 const greeting=t('Happy Ganesh Chaturthi','వినాయక చవితి శుభాకాంక్షలు')
@@ -55,8 +67,7 @@ for(let k=0;k<20;k++){g.save();g.translate(540+465*Math.cos(k*Math.PI/10),h/2+(.
 }
 function picture(a,x,y,d,r,cr=[1,0,0],contain=false){
 g.save();g.beginPath();g.roundRect(x-d/2,y-d/2,d,d,r);g.clip()
-const scale=(contain?Math.min:Math.max)(d/a.width,d/a.height)*cr[0],w=a.width*scale,b=a.height*scale
-g.drawImage(a,x-w/2+(w-d)*cr[1]/2,y-b/2+(b-d)*cr[2]/2,w,b);g.restore();g.stroke()
+drawCrop(g,a,x,y,d,cr,contain);g.restore();g.stroke()
 }
 function line(str,y,px,color=gold,max=910,spec='700 {px}px Georgia, "Noto Sans Telugu", "Nirmala UI", serif'){
 g.fillStyle=color;g.textAlign='center';g.textBaseline='middle'
@@ -157,6 +168,7 @@ return <div className="posterGrid">
 <span className="stepLabel">{design?2:4}. {t('Your photo (optional • stays on your device)','మీ ఫోటో (ఐచ్ఛికం • ఈ పరికరంలోనే ఉంటుంది)')}</span>
 <input type="file" accept="image/*" onChange={async e=>{try{const f=e.target.files[0];if(f){setPhoto(await createImageBitmap(f));setCrop([1,0,0])}}catch{fail(t('Choose another photo','మరో ఫోటో ఎంచుకోండి'))}e.target.value=''}}/>
 {photo&&<div style={{display:'grid',gap:8,marginTop:6}}>
+{design&&<canvas className="yearCropPreview" ref={cropPreview} width="284" height="284" aria-label={t('Photo preview','ఫోటో ప్రివ్యూ')}/>}
 {[t('Zoom','జూమ్'),t('Horizontal','అడ్డంగా'),t('Vertical','నిలువుగా')].map((x,j)=><label key={j}>{x}<input type="range" min={j?-1:1} max={j?1:4} step=".01" value={crop[j]} onChange={e=>setCrop(crop.map((v,k)=>j===k?+e.target.value:v))}/></label>)}
 <div><button type="button" className="btnDanger btnSm" onClick={()=>setPhoto(null)}>{t('Remove photo','ఫోటో తొలగించు')}</button></div>
 </div>}
